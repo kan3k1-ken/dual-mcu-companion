@@ -5,7 +5,6 @@
   <a href="https://github.com/kan3k1-ken/dual-mcu-companion/releases/download/v1.0.0/companion-console-v1-release.apk"><strong>Download Android APK</strong></a>
   · <a href="#connect-the-android-console">Connect the app</a>
   · <a href="#how-it-works">How it works</a>
-  · <a href="#中文简介">中文简介</a>
   · <a href="https://github.com/kan3k1-ken/dual-mcu-companion/releases/tag/v1.0.0">v1.0.0 release</a>
 </p>
 
@@ -93,9 +92,3 @@ A signed paired OTA path coordinates updates to the STM32U5 and ESP32-S3. See th
 | **Shared code** | [`contracts/`](contracts/) · inter-board protocol and schemas; [`host/`](host/) · host-side support |
 
 [Third-party notices](THIRD-PARTY-NOTICES.md)
-
-## 中文简介
-
-Companion Core 是一个双板桌面伙伴。STM32U5 负责触摸屏、传感器和本地安全判断；ESP32-S3 负责小智中文语音、ESP-Claw 微信接入和局域网服务，两块板通过 UART 通信。
-
-在触摸屏上可以看表情、查设备状态、进设置或玩贪吃蛇。手机连到同一局域网后，用设备 PIN 登录即可查看温湿度、距离和姿态；管理员可以为不同成员单独设置权限。可从 [v1.0.0 发布页](https://github.com/kan3k1-ken/dual-mcu-companion/releases/tag/v1.0.0) 下载 Android 安装包。
