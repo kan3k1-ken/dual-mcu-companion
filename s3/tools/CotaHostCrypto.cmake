@@ -1,0 +1,21 @@
+# Extend only S3 tests which compile the production session owner. The shared
+# host project and U5 target sources remain unchanged.
+function(companion_s3_attach_host_crypto)
+    get_property(host_targets DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(host_target IN LISTS host_targets)
+        get_target_property(host_sources "${host_target}" SOURCES)
+        foreach(host_source IN LISTS host_sources)
+            if(host_source MATCHES "/s3/app/s3_cota_session_owner[.]c$")
+                if(NOT EXISTS "$ENV{COMPANION_S3_HOST_MBEDTLS_SOURCE}/include/mbedtls/md.h" OR
+                   NOT EXISTS "$ENV{COMPANION_S3_HOST_MBEDCRYPTO_LIBRARY}")
+                    message(FATAL_ERROR "Prepare S3 production host crypto through the public runner")
+                endif()
+                target_sources("${host_target}" PRIVATE "${PROJECT_ROOT}/s3/app/s3_cota_pair_auth.c")
+                target_include_directories("${host_target}" PRIVATE "$ENV{COMPANION_S3_HOST_MBEDTLS_SOURCE}/include")
+                target_link_libraries("${host_target}" PRIVATE "$ENV{COMPANION_S3_HOST_MBEDCRYPTO_LIBRARY}" bcrypt)
+                break()
+            endif()
+        endforeach()
+    endforeach()
+endfunction()
+cmake_language(DEFER CALL companion_s3_attach_host_crypto)

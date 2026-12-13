@@ -1,0 +1,8 @@
+{
+    "schemaVersion":  1,
+    "source":  "legacy-stm32-profiles",
+    "profileId":  "hqyj-fs-stm32u5-v2-1",
+    "profileManifestSha256":  "3f149bfe4c830af3b455a4de35efd923b6cd6c8e6ea71aa540b00076aa00ac0c",
+    "baselineSha256":  "7d8b620455d50a8ca79f76d67c7b0b86d4547adc0a91dd6970ed6d2786ce46d3",
+    "note":  "This record attaches a reviewed CubeMX baseline. CubeMX generation remains a separate, explicitly invoked project action."
+}

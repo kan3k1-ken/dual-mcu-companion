@@ -1,0 +1,12 @@
+{
+  "policy": "single-high-load-service",
+  "budget_status": "unmeasured",
+  "modes": {
+    "standby": {"high_load_services": []},
+    "conversation": {"high_load_services": ["voice_session"]},
+    "vision": {"high_load_services": ["vision_inference"]},
+    "local_model": {"high_load_services": ["local_model_inference"]},
+    "remote_observation": {"high_load_services": ["image_capture_or_upload"]}
+  },
+  "release_gate": "measure_psram_stack_current_and_latency_before_any_multi-service-mode"
+}

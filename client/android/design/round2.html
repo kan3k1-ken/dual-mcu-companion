@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Companion Console — Round 2 · 黏土软萌主推 + 四风格精修</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Archivo+Black&family=Space+Grotesk:wght@500;700&family=Playfair+Display:ital,wght@0,500;1,500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efe9e2;color:#3a3450;font-family:Nunito,system-ui,sans-serif;padding:30px 18px 70px}
+h1{font-family:"Baloo 2";font-size:24px;font-weight:800}
+.sub{font-size:13px;color:#7a7490;margin:4px 0 0}
+section{margin-top:46px}
+section>.head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+section>.head h2{font-family:"Baloo 2";font-size:19px;font-weight:800}
+section>.head .desc{font-size:12.5px;color:#7a7490}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+figure{display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:11.5px;color:#7a7490;max-width:320px;line-height:1.5}
+.phone{width:322px;height:648px;border-radius:34px;overflow:hidden;position:relative;
+  display:flex;flex-direction:column;flex-shrink:0}
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:12px 20px 2px;font:10.5px "IBM Plex Mono"}
+.app{flex:1;display:flex;flex-direction:column;padding:10px 15px 0;gap:11px;overflow:hidden}
+.navbar{display:flex;align-items:center;justify-content:space-around;margin-top:auto}
+.nav{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;width:50px}
+.tok{font:10px "IBM Plex Mono";padding:3px 9px;border-radius:999px;font-weight:600;display:inline-block}
+.dim{font-size:11px}
+svg{display:block}
+.cardfade{animation:fade .55s cubic-bezier(.2,.7,.3,1.2) backwards}
+.cardfade:nth-child(2){animation-delay:.07s}.cardfade:nth-child(3){animation-delay:.14s}
+.cardfade:nth-child(4){animation-delay:.21s}.cardfade:nth-child(5){animation-delay:.28s}
+@keyframes fade{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ================= 黏土软萌(主推) ================= */
+.clay .phone{background:linear-gradient(170deg,#fdf3ea 0%,#f0ecff 58%,#e8f4ff 100%);color:#4a4458}
+.clay .statusbar{color:#8b85a0}
+.clay .hd{display:flex;justify-content:space-between;align-items:center}
+.clay .hd b{font-family:"Baloo 2";font-size:19px;font-weight:800}
+.clay .card{background:#fff;border-radius:24px;padding:14px;
+  box-shadow:inset 3px 3px 7px rgba(255,255,255,.95),inset -4px -5px 10px rgba(154,138,214,.14),
+             0 12px 26px rgba(154,138,214,.22)}
+.clay .chiptop{display:flex;gap:7px;flex-wrap:wrap}
+.clay .tok{box-shadow:inset 2px 2px 4px rgba(255,255,255,.8),inset -2px -3px 5px rgba(120,100,190,.12)}
+.clay .tok.ok{background:#d9f5e6;color:#2e7d5b}
+.clay .tok.warn{background:#ffefd6;color:#b0621f}
+.clay .tok.bad{background:#ffdddd;color:#c03434}
+.clay .tok.info{background:#dcebff;color:#2f6bb0}
+.clay .tok.lila{background:#e6e0ff;color:#6b5bb8}
+.clay .facecard{border-radius:28px;padding:18px 14px 14px;display:flex;flex-direction:column;align-items:center;
+  background:linear-gradient(165deg,#ffffff,#f2edff);
+  box-shadow:inset 4px 4px 9px rgba(255,255,255,.95),inset -5px -6px 12px rgba(154,138,214,.16),0 16px 32px rgba(154,138,214,.26)}
+.clay .bob{animation:bob 3.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.clay .eye{transform-origin:center;animation:blink 4.8s infinite}
+.clay .eye.l{animation-delay:.05s}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+.clay .quote{font-family:"Baloo 2";font-weight:700;font-size:13.5px;color:#6b5bb8;text-align:center;margin-top:8px}
+.clay .rowline{display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-bottom:1.5px dashed #ece7fa}
+.clay .rowline:last-child{border-bottom:none}
+.clay .k{font-size:11.5px;font-weight:700;color:#8b85a0}
+.clay .v{font-family:"IBM Plex Mono";font-size:11.5px;font-weight:600}
+.clay .bat{display:flex;gap:2.5px}
+.clay .bat i{width:9px;height:13px;border-radius:3.5px;background:#ece7fa}
+.clay .bat i.f{background:linear-gradient(180deg,#8fd9b5,#5bbf92)}
+.clay .acts{display:flex;gap:10px}
+.clay .act{flex:1;border:none;border-radius:20px;padding:13px 0 11px;text-align:center;
+  font-family:"Baloo 2";font-weight:700;font-size:12.5px;color:#fff;cursor:pointer;
+  transition:transform .12s}
+.clay .act:active{transform:scale(.93)}
+.clay .a1{background:linear-gradient(160deg,#9ecbff,#6fa8f5);box-shadow:0 8px 18px rgba(111,168,245,.45),inset 2px 2px 5px rgba(255,255,255,.55)}
+.clay .a2{background:linear-gradient(160deg,#b7a4f5,#9a82ea);box-shadow:0 8px 18px rgba(154,130,234,.45),inset 2px 2px 5px rgba(255,255,255,.55)}
+.clay .a3{background:linear-gradient(160deg,#8fe0b8,#5ec497);box-shadow:0 8px 18px rgba(94,196,151,.45),inset 2px 2px 5px rgba(255,255,255,.55)}
+.clay .navbar{background:rgba(255,255,255,.75);backdrop-filter:blur(10px);border-radius:24px 24px 0 0;
+  box-shadow:0 -8px 22px rgba(154,138,214,.18);padding:9px 10px 14px}
+.clay .nav{color:#a49dba;font-weight:700}
+.clay .nav.on{color:#6b5bb8}
+.clay .stopnav{width:62px;min-height:46px;border:none;border-radius:18px;color:#fff;
+  font-family:"Baloo 2";font-weight:800;font-size:12.5px;letter-spacing:1px;
+  background:linear-gradient(160deg,#ff8f8f,#f0574f);box-shadow:0 9px 20px rgba(240,87,79,.45),inset 2px 2px 5px rgba(255,255,255,.5)}
+.clay.dark .phone{background:linear-gradient(170deg,#2b2540,#1c1930 60%,#182030);color:#cfc9e6}
+.clay.dark .card{background:#322c4a;box-shadow:inset 3px 3px 7px rgba(255,255,255,.06),inset -4px -5px 10px rgba(0,0,0,.4),0 12px 26px rgba(0,0,0,.45)}
+.clay.dark .facecard{background:linear-gradient(165deg,#37304f,#292345)}
+.clay.dark .k{color:#8f89ad}.clay.dark .rowline{border-color:#3d3757}
+.clay.dark .v{color:#dcd6f2}
+.clay.dark .navbar{background:rgba(38,33,58,.85);box-shadow:0 -8px 22px rgba(0,0,0,.4)}
+.clay.dark .nav{color:#7d7699}.clay.dark .nav.on{color:#b7a4f5}
+.clay.dark .quote{color:#b7a4f5}
+.clay .bubble{max-width:80%;padding:10px 13px;font-size:12.5px;font-weight:600;line-height:1.45;border-radius:20px}
+.clay .bub-me{margin-left:auto;background:linear-gradient(160deg,#9ecbff,#6fa8f5);color:#fff;border-bottom-right-radius:7px;
+  box-shadow:0 7px 16px rgba(111,168,245,.4)}
+.clay .bub-bot{background:#fff;color:#4a4458;border-bottom-left-radius:7px;
+  box-shadow:inset 2px 2px 5px rgba(255,255,255,.9),inset -3px -4px 8px rgba(154,138,214,.12),0 7px 16px rgba(154,138,214,.2)}
+.clay .src{font:9.5px "IBM Plex Mono";margin-top:4px;opacity:.65}
+
+/* ================= A 瑞士(精修) ================= */
+.swiss2 .phone{background:#f4f3ef;color:#141414}
+.swiss2 .statusbar{color:#8a8880}
+.swiss2 .hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2.5px solid #141414;padding:4px 2px 12px}
+.swiss2 .hd b{font-size:20px;letter-spacing:-.6px;font-weight:800}
+.swiss2 .mono{font-family:"IBM Plex Mono"}
+.swiss2 .facebox{display:flex;justify-content:center;padding:22px 0 12px;border-bottom:1px solid #d9d7cf}
+.swiss2 .bignum{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid #d9d7cf}
+.swiss2 .bignum>div{padding:13px 8px 11px;border-right:1px solid #d9d7cf}
+.swiss2 .bignum>div:last-child{border-right:none}
+.swiss2 .bignum .k{font:9px "IBM Plex Mono";letter-spacing:1.6px;opacity:.5}
+.swiss2 .bignum .n{font-size:37px;font-weight:800;letter-spacing:-2px;line-height:1.05;margin-top:4px}
+.swiss2 .bignum .n small{font-size:13px;font-weight:500;letter-spacing:0;opacity:.55}
+.swiss2 .rows{padding:4px 2px;border-bottom:1px solid #d9d7cf}
+.swiss2 .rowline{padding:8px 0;border-bottom:1px dashed #d9d7cf;font-size:12px}
+.swiss2 .rowline:last-child{border-bottom:none}
+.swiss2 .rowline b{font-weight:700}
+.swiss2 .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:#141414;border:1.5px solid #141414}
+.swiss2 .act{background:#f4f3ef;text-align:center;padding:13px 0;font-size:11px;font-weight:700}
+.swiss2 .stop{width:calc(100% - 28px);margin:12px 14px;min-height:48px;background:#e11d1d;color:#fff;border:none;
+  font:700 13px "IBM Plex Mono";letter-spacing:2.5px}
+.swiss2 .navbar{border-top:2.5px solid #141414;color:#141414}
+
+/* ================= B 粗野(精修) ================= */
+.brut2 .phone{background:#fffdf4;color:#0a0a0a}
+.brut2 .statusbar{color:#0a0a0a;opacity:.6}
+.brut2 .app{gap:13px;
+  background-image:radial-gradient(rgba(10,10,10,.08) 1.1px,transparent 1.1px);background-size:14px 14px}
+.brut2 .hd{display:flex;justify-content:space-between;align-items:center}
+.brut2 .hd b{font-family:"Archivo Black";font-size:21px;text-transform:uppercase;letter-spacing:.5px}
+.brut2 .mark{background:#ffe14d;border:3px solid #0a0a0a;padding:2px 8px;border-radius:8px;
+  box-shadow:3px 3px 0 #0a0a0a;font:800 10.5px "Space Grotesk";transform:rotate(-2deg)}
+.brut2 .card{background:#fff;border:3.5px solid #0a0a0a;border-radius:16px;padding:13px;box-shadow:7px 7px 0 #0a0a0a}
+.brut2 .rowline{font-family:"Space Grotesk";font-weight:700;font-size:12.5px;padding:7px 0;border-bottom:2px dashed rgba(10,10,10,.2)}
+.brut2 .rowline:last-child{border-bottom:none}
+.brut2 .tok{border:2.5px solid #0a0a0a;border-radius:9px;background:#fff;box-shadow:2.5px 2.5px 0 #0a0a0a;font-weight:700}
+.brut2 .tok.ok{background:#b8f2c9}.brut2 .tok.bad{background:#ff5d5d;color:#fff}
+.brut2 .face{display:flex;justify-content:center;padding:2px 0 4px}
+.brut2 .acts{display:flex;gap:11px}
+.brut2 .act{flex:1;background:#fff;border:3.5px solid #0a0a0a;border-radius:14px;box-shadow:5px 5px 0 #0a0a0a;
+  padding:13px 0;text-align:center;font:700 12px "Space Grotesk"}
+.brut2 .navbar{background:#fffdf4;border-top:3.5px solid #0a0a0a}
+.brut2 .nav{color:#0a0a0a;font-weight:800;font-family:"Space Grotesk"}
+.brut2 .stopnav{width:64px;min-height:48px;background:#e11d1d;color:#fff;border:3.5px solid #0a0a0a;border-radius:14px;
+  box-shadow:5px 5px 0 #0a0a0a;font:800 12px "Space Grotesk"}
+
+/* ================= C 杂志(精修) ================= */
+.edit2 .phone{background:#faf7f1;color:#1c1a17}
+.edit2 .statusbar{color:#1c1a17;opacity:.5}
+.edit2 .mast{text-align:center;padding-top:4px}
+.edit2 .mast .over{font:9.5px "IBM Plex Mono";letter-spacing:4px;opacity:.55}
+.edit2 .mast b{font-family:"Playfair Display",serif;font-size:30px;font-weight:500;letter-spacing:1px;display:block;margin-top:2px}
+.edit2 .mast .date{font:9.5px "IBM Plex Mono";letter-spacing:2px;opacity:.55;margin-top:3px}
+.edit2 .rule{height:2.5px;background:#1c1a17;margin:10px 0}
+.edit2 .rule.thin{height:1px;opacity:.35}
+.edit2 .face{display:flex;justify-content:center;padding:6px 0 2px}
+.edit2 .lede{font-family:"Playfair Display",serif;font-style:italic;font-size:17px;text-align:center;padding:2px 18px 10px;line-height:1.5}
+.edit2 .table{display:grid;grid-template-columns:1fr 1fr}
+.edit2 .tcell{padding:10px 6px;border-top:1px solid rgba(28,26,23,.25)}
+.edit2 .tcell:nth-child(2n){border-left:1px solid rgba(28,26,23,.25);padding-left:14px}
+.edit2 .tcell .k{font:9px "IBM Plex Mono";letter-spacing:1.8px;opacity:.5;text-transform:uppercase}
+.edit2 .tcell .n{font-family:"Playfair Display",serif;font-style:italic;font-size:19px;margin-top:3px}
+.edit2 .navbar{border-top:2.5px solid #1c1a17}
+.edit2 .nav{color:#1c1a17;opacity:.7;font-family:"IBM Plex Mono";font-size:9px;letter-spacing:1px}
+.edit2 .stopnav{width:58px;min-height:42px;border-radius:999px;border:1.5px solid #1c1a1a;background:#d2401e;color:#faf7f1;
+  font:600 10.5px "IBM Plex Mono";letter-spacing:1.5px}
+
+/* ================= D OLED(精修) ================= */
+.oledd2 .phone{background:#000;color:#f5f5f7}
+.oledd2 .statusbar{color:#7d7d85}
+.oledd2 .app{gap:13px;position:relative}
+.oledd2 .aurora{position:absolute;inset:-30px 0 auto 0;height:240px;pointer-events:none;
+  background:radial-gradient(180px 120px at 30% 20%,rgba(10,132,255,.20),transparent 70%),
+             radial-gradient(200px 130px at 78% 30%,rgba(94,92,230,.14),transparent 70%)}
+.oledd2 .hd{display:flex;justify-content:space-between;align-items:center;position:relative}
+.oledd2 .hd b{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.oledd2 .facewrap{position:relative;display:flex;justify-content:center;padding:16px 0 8px}
+.oledd2 .eye{width:30px;height:38px;border-radius:12px 12px 15px 15px;position:relative;
+  background:linear-gradient(180deg,#8ecbff,#0a84ff);box-shadow:0 0 26px #0a84ffb3}
+.oledd2 .eye::after{content:"";position:absolute;top:6px;left:6px;width:8px;height:8px;border-radius:50%;
+  background:#fff;opacity:.9;filter:blur(.5px)}
+.oledd2 .eyes{display:flex;gap:32px;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.oledd2 .mouth{width:42px;height:16px;border-bottom:3.5px solid #0a84ff;border-radius:0 0 26px 26px;
+  box-shadow:0 6px 16px #0a84ff55;margin:14px auto 0}
+.oledd2 .cap{display:flex;justify-content:center;gap:8px;position:relative}
+.oledd2 .list{position:relative}
+.oledd2 .rowline{border-bottom:1px solid #131316;font-size:12.5px;padding:9px 2px}
+.oledd2 .rowline:last-child{border-bottom:none}
+.oledd2 .k{color:#8f8f98}
+.oledd2 .v{font-family:"IBM Plex Mono";font-size:11.5px;color:#c9c9cf}
+.oledd2 .v.g{color:#30d158}.oledd2 .v.w{color:#ff9f0a}
+.oledd2 .acts{display:flex;gap:11px;position:relative}
+.oledd2 .act{flex:1;text-align:center;padding:14px 0;font-size:11.5px;color:#c9c9cf;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid #1d1d22;border-radius:16px}
+.oledd2 .navbar{background:rgba(0,0,0,.85);border-top:1px solid #131316}
+.oledd2 .nav{color:#6f6f76}
+.oledd2 .nav.on{color:#8ecbff}
+.oledd2 .stopnav{width:62px;min-height:46px;border:none;border-radius:16px;color:#fff;
+  background:radial-gradient(90px 46px at 50% 28%,#ff7b7b,#c11212);box-shadow:0 0 24px rgba(255,60,60,.55);
+  font:700 12px "IBM Plex Mono"}
+</style>
+</head>
+<body>
+<h1>Companion Console · Round 2</h1>
+<p class="sub">主推:黏土软萌(浅色 + 深色跟随系统 + 对话页)。备选:上一轮四风格各自精修。数据仍是同一套真实契约,STOP 常驻。</p>
+
+<!-- ============ 主推:黏土软萌 ============ -->
+<section class="clay" id="hero">
+  <div class="head"><h2>★ 主推 · 黏土软萌 Claymorphism</h2>
+    <span class="desc">软 3D 双层阴影、圆角 20-28px、粉桃/婴蓝/薄荷/丁香粉彩;深浅两套跟随系统;按压有"捏黏土"回弹。</span></div>
+  <div class="row">
+    <!-- 浅色首页 -->
+    <figure><div class="phone"><div class="statusbar"><span>09:41</span><span>ADMIN · 28:14</span></div>
+      <div class="app">
+        <div class="hd cardfade"><b>阿伴</b><span class="tok ok">SAFE_IDLE</span></div>
+        <div class="facecard cardfade">
+          <div class="bob">
+            <svg width="150" height="118" viewBox="0 0 150 118">
+              <line x1="75" y1="6" x2="75" y2="20" stroke="#b7a4f5" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="75" cy="9" r="6.5" fill="#b7a4f5"/>
+              <rect x="15" y="20" width="120" height="92" rx="30" fill="#ffffff"/>
+              <rect x="15" y="20" width="120" height="92" rx="30" fill="none" stroke="#e6e0ff" stroke-width="3"/>
+              <ellipse cx="52" cy="58" rx="8.5" ry="12" fill="#4a4458" class="eye l"/>
+              <ellipse cx="98" cy="58" rx="8.5" ry="12" fill="#4a4458" class="eye"/>
+              <circle cx="55" cy="53" r="2.6" fill="#fff"/>
+              <circle cx="101" cy="53" r="2.6" fill="#fff"/>
+              <ellipse cx="38" cy="72" rx="7" ry="4.5" fill="#ffb9c0" opacity=".85"/>
+              <ellipse cx="112" cy="72" rx="7" ry="4.5" fill="#ffb9c0" opacity=".85"/>
+              <path d="M65 74 q10 9 20 0" fill="none" stroke="#4a4458" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="chiptop">
+            <span class="tok info">KNOWN · 3 天未见</span><span class="tok lila">V +250 · C 800</span>
+          </div>
+          <div class="quote">"我在等你回家。"</div>
+        </div>
+        <div class="card cardfade">
+          <div class="rowline"><span class="k">电量</span><span class="bat"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="v">82%</span></div>
+          <div class="rowline"><span class="k">环境</span><span class="v">24.5°C · 45%</span></div>
+          <div class="rowline"><span class="k">隐私</span><span class="tok bad">CAM OFF</span><span class="tok ok">MIC ON</span></div>
+          <div class="rowline"><span class="k">链路</span><span class="v">S3 ONLINE · U5 2s</span></div>
+        </div>
+        <div class="acts cardfade"><button class="act a1">看一眼</button><button class="act a2">实况 6s</button><button class="act a3">说句话</button></div>
+        <div class="navbar"><div class="nav on">首页</div><div class="nav">对话</div><button class="stopnav">STOP</button><div class="nav">媒体</div><div class="nav">管理</div></div>
+      </div></div>
+      <figcaption>浅色(白天)。小天线、腮红、高光眼;胶囊令牌也是黏土质感;电量用分段软条。</figcaption></figure>
+    <!-- 深色首页 -->
+    <figure><div class="phone dark"><div class="statusbar"><span>09:41</span><span>ADMIN · 28:14</span></div>
+      <div class="app">
+        <div class="hd cardfade"><b style="color:#efeaff">阿伴</b><span class="tok ok">SAFE_IDLE</span></div>
+        <div class="facecard cardfade">
+          <div class="bob">
+            <svg width="150" height="118" viewBox="0 0 150 118">
+              <line x1="75" y1="6" x2="75" y2="20" stroke="#8f7fe0" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="75" cy="9" r="6.5" fill="#8f7fe0"/>
+              <rect x="15" y="20" width="120" height="92" rx="30" fill="#3a3355"/>
+              <rect x="15" y="20" width="120" height="92" rx="30" fill="none" stroke="#4a4270" stroke-width="3"/>
+              <ellipse cx="52" cy="58" rx="8.5" ry="12" fill="#cfe4ff" class="eye l"/>
+              <ellipse cx="98" cy="58" rx="8.5" ry="12" fill="#cfe4ff" class="eye"/>
+              <circle cx="55" cy="53" r="2.6" fill="#fff"/>
+              <circle cx="101" cy="53" r="2.6" fill="#fff"/>
+              <ellipse cx="38" cy="72" rx="7" ry="4.5" fill="#e58aa0" opacity=".75"/>
+              <ellipse cx="112" cy="72" rx="7" ry="4.5" fill="#e58aa0" opacity=".75"/>
+              <path d="M65 74 q10 9 20 0" fill="none" stroke="#cfe4ff" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="chiptop"><span class="tok info">KNOWN · 3 天未见</span><span class="tok lila">V +250</span></div>
+          <div class="quote">"我在等你回家。"</div>
+        </div>
+        <div class="card cardfade">
+          <div class="rowline"><span class="k">电量</span><span class="v">82%</span></div>
+          <div class="rowline"><span class="k">环境</span><span class="v">24.5°C · 45%</span></div>
+          <div class="rowline"><span class="k">隐私</span><span class="tok bad">CAM OFF</span><span class="tok ok">MIC ON</span></div>
+          <div class="rowline"><span class="k">链路</span><span class="v">S3 ONLINE · U5 2s</span></div>
+        </div>
+        <div class="acts cardfade"><button class="act a1">看一眼</button><button class="act a2">实况 6s</button><button class="act a3">说句话</button></div>
+        <div class="navbar"><div class="nav on">首页</div><div class="nav">对话</div><button class="stopnav">STOP</button><div class="nav">媒体</div><div class="nav">管理</div></div>
+      </div></div>
+      <figcaption>深色(夜间,跟随系统)。粉彩降饱和,黏土阴影换成暗紫调。</figcaption></figure>
+    <!-- 对话页 -->
+    <figure><div class="phone"><div class="statusbar"><span>09:41</span><span>●</span></div>
+      <div class="app">
+        <div class="hd cardfade"><b>对话</b><span class="tok ok">ONLINE</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px;overflow:hidden">
+          <div class="bubble bub-me cardfade">今天房间温度怎么样?</div>
+          <div class="bubble bub-bot cardfade">室内 24.5°C、湿度 45%,都很舒适。<div class="src">SOURCE ONLINE-AI · OK</div></div>
+          <div class="bubble bub-me cardfade">给我跳个舞!</div>
+          <div class="bubble bub-bot cardfade">这个请求被安全边界拒绝了。<div class="src" style="color:#c03434;font-weight:700">MOBILITY_NOT_INSTALLED</div></div>
+        </div>
+        <div class="acts cardfade" style="gap:8px">
+          <div class="card" style="flex:1;border-radius:18px;padding:12px 14px;font-size:12px;color:#a49dba">输入消息…</div>
+          <button class="act a1" style="flex:0 0 52px;padding:0;height:46px">➤</button>
+        </div>
+        <div class="navbar"><div class="nav">首页</div><div class="nav on">对话</div><button class="stopnav">STOP</button><div class="nav">媒体</div><div class="nav">管理</div></div>
+      </div></div>
+      <figcaption>对话页。气泡软糖化,拒绝令牌珊瑚红加粗;发送键同样是黏土按钮。</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ A 瑞士精修 ============ -->
+<section class="swiss2" id="A">
+  <div class="head"><h2>A · 瑞士极简(精修)</h2><span class="desc">三联大数字(37px)取代碎卡片;脸是几何印记;双层分隔线;深浅双主题沿用此结构。</span></div>
+  <div class="row">
+    <figure><div class="phone"><div class="statusbar"><span>09:41</span><span>ADMIN · 28:14</span></div>
+      <div class="app">
+        <div class="hd"><b>阿伴</b><span class="mono" style="font-size:10.5px;letter-spacing:1.5px">SAFE_IDLE</span></div>
+        <div class="facebox">
+          <svg width="150" height="80" viewBox="0 0 150 80"><rect x="4" y="4" width="142" height="72" rx="0" fill="none" stroke="#141414" stroke-width="2"/><rect x="40" y="26" width="15" height="22" fill="#141414"/><rect x="95" y="26" width="15" height="22" fill="#141414"/><path d="M55 56 h40" stroke="#e11d1d" stroke-width="3"/></svg>
+        </div>
+        <div class="bignum">
+          <div><div class="k">TEMP</div><div class="n">24.5<small>°C</small></div></div>
+          <div><div class="k">HUM</div><div class="n">45<small>%</small></div></div>
+          <div><div class="k">BAT</div><div class="n">82<small>%</small></div></div>
+        </div>
+        <div class="rows">
+          <div class="rowline"><b>SAFETY</b><span>ACTIVE</span></div>
+          <div class="rowline"><b>CAMERA / MIC</b><span>OFF / ON</span></div>
+          <div class="rowline"><b>LINK</b><span>S3 ONLINE · U5 2s</span></div>
+        </div>
+        <div class="acts" style="margin-top:12px"><div class="act">看一眼</div><div class="act">实况 6s</div><div class="act">说句话</div></div>
+        <div class="stop" style="margin-top:12px">STOP · 紧急停止</div>
+      </div>
+      <div class="navbar"><div class="nav on">首页</div><div class="nav">对话</div><div class="nav">媒体</div><div class="nav">管理</div></div></div>
+      <figcaption>排版驱动:没有卡片,只有分隔线与数字层级。</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ B 粗野精修 ============ -->
+<section class="brut2" id="B">
+  <div class="head"><h2>B · 新粗野主义(精修)</h2><span class="desc">底纹网点、斜贴纸标签、7px 硬投影、黄色荧光笔强调;安全状态像贴纸拍在屏上。</span></div>
+  <div class="row">
+    <figure><div class="phone"><div class="statusbar"><span>09:41</span><span>●</span></div>
+      <div class="app">
+        <div class="hd"><b>阿伴</b><span class="mark">SAFETY ACTIVE</span></div>
+        <div class="card">
+          <div class="face">
+            <svg width="142" height="84" viewBox="0 0 150 86"><rect x="6" y="6" width="138" height="74" rx="18" fill="#fff" stroke="#0a0a0a" stroke-width="4.5"/><rect x="38" y="26" width="22" height="28" rx="8" fill="#0a84ff" stroke="#0a0a0a" stroke-width="3.5"/><rect x="90" y="26" width="22" height="28" rx="8" fill="#0a84ff" stroke="#0a0a0a" stroke-width="3.5"/><circle cx="45" cy="34" r="3.5" fill="#fff"/><circle cx="97" cy="34" r="3.5" fill="#fff"/><path d="M54 60 q21 15 42 0" fill="none" stroke="#0a0a0a" stroke-width="4.5"/></svg>
+          </div>
+          <div class="rowline"><span>关系</span><span class="tok">KNOWN · 3 天未见</span></div>
+          <div class="rowline"><span>电量</span><span class="tok">82% ⚡</span></div>
+          <div class="rowline"><span>隐私</span><span class="tok">CAM OFF</span> <span class="tok ok">MIC ON</span></div>
+          <div class="rowline"><span>环境</span><span class="tok bad">24.5°C · 45%</span></div>
+        </div>
+        <div class="acts"><div class="act">看一眼</div><div class="act">实况 6s</div><div class="act">说句话</div></div>
+        <div class="card" style="background:#ffe14d;padding:11px 13px;font-weight:800;font-family:'Space Grotesk';font-size:13px">STOP 会立刻让一切停下来 —— 任何屏幕都够得到。</div>
+      </div>
+      <div class="navbar"><div class="nav">首页</div><div class="nav">对话</div><button class="stopnav">STOP</button><div class="nav">媒体</div><div class="nav">管理</div></div></div>
+      <figcaption>网点底 + 斜贴纸 + 荧光黄提示块,粗野但不脏。</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ C 杂志精修 ============ -->
+<section class="edit2" id="C">
+  <div class="head"><h2>C · 编辑杂志(精修)</h2><span class="desc">刊头 + 期号 + 大号斜体引语 + 双栏细线数据表 —— 把状态页做成一本机器人物志的内页。</span></div>
+  <div class="row">
+    <figure><div class="phone"><div class="statusbar"><span>09:41</span><span>●</span></div>
+      <div class="app">
+        <div class="mast"><div class="over">COMPANION — 内页 01</div><b>阿伴</b><div class="date">2026 · 八月三十日 · 晴</div></div>
+        <div class="rule"></div>
+        <div class="face">
+          <svg width="150" height="84" viewBox="0 0 150 84"><rect x="12" y="8" width="126" height="68" rx="24" fill="none" stroke="#1c1a17" stroke-width="1.3"/><circle cx="55" cy="38" r="8.5" fill="#1c1a17"/><circle cx="95" cy="38" r="8.5" fill="#1c1a17"/><path d="M58 56 q17 10 34 0" fill="none" stroke="#d2401e" stroke-width="2.4"/><path d="M30 20 q45 -12 90 0" fill="none" stroke="#1c1a17" stroke-width=".6" opacity=".5"/></svg>
+        </div>
+        <div class="lede">"我认识你,三天没见了。今天家里很舒服。"</div>
+        <div class="rule thin"></div>
+        <div class="table">
+          <div class="tcell"><div class="k">Safety</div><div class="n">Active</div></div>
+          <div class="tcell"><div class="k">Battery</div><div class="n">82%</div></div>
+          <div class="tcell"><div class="k">Climate</div><div class="n">24.5° / 45</div></div>
+          <div class="tcell"><div class="k">Mood</div><div class="n">+250</div></div>
+          <div class="tcell"><div class="k">Privacy</div><div class="n">Off / On</div></div>
+          <div class="tcell"><div class="k">Link</div><div class="n">2s</div></div>
+        </div>
+      </div>
+      <div class="navbar"><div class="nav">首页</div><div class="nav">对话</div><button class="stopnav">STOP</button><div class="nav">媒体</div><div class="nav">管理</div></div></div>
+      <figcaption>引语由真实情绪/关系字段生成 —— 数据成为叙事,但一个字都不编造。</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ D OLED 精修 ============ -->
+<section class="oledd2" id="D">
+  <div class="head"><h2>D · OLED 深空(精修)</h2><span class="desc">双极光氛围光、眼睛带高光与呼吸浮动、分段辉光;纯黑沉浸,主推 Clay 的"夜随系统"之外的另一极。</span></div>
+  <div class="row">
+    <figure><div class="phone"><div class="statusbar"><span>09:41</span><span>ADMIN 28:14</span></div>
+      <div class="app">
+        <div class="aurora"></div>
+        <div class="hd"><b>阿伴</b><span class="tok ok" style="border:1px solid #1d1d22">ACTIVE</span></div>
+        <div class="facewrap">
+          <div>
+            <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+            <div class="mouth"></div>
+          </div>
+        </div>
+        <div class="cap"><span class="tok ok">KNOWN · 3 天未见</span><span class="tok">V +250 · C 800</span></div>
+        <div class="list">
+          <div class="rowline"><span class="k">电量</span><span class="v g">82% ⚡</span></div>
+          <div class="rowline"><span class="k">环境</span><span class="v">24.5°C · 45%</span></div>
+          <div class="rowline"><span class="k">隐私</span><span class="v w">CAM OFF · MIC ON</span></div>
+          <div class="rowline"><span class="k">链路</span><span class="v g">S3 ONLINE · U5 2s</span></div>
+        </div>
+        <div class="acts"><div class="act">看一眼</div><div class="act">实况 6s</div><div class="act">说句话</div></div>
+        <div class="navbar"><div class="nav on">首页</div><div class="nav">对话</div><button class="stopnav">STOP</button><div class="nav">媒体</div><div class="nav">管理</div></div></div>
+      <figcaption>极光只服务脸,数据行降到 1px 暖灰线,专注与安静。</figcaption></figure>
+  </div>
+</section>
+
+</body>
+</html>

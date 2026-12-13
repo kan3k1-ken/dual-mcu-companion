@@ -1,0 +1,6 @@
+cryptography==50.0.1
+intelhex==2.3.0
+click==8.5.0
+cbor2==6.1.4
+setuptools==84.0.0
+PyYAML==6.0.3

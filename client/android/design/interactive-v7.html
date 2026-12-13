@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Companion Console — 可交互原型 v7</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e9e3db;color:#4a4458;font-family:Nunito,system-ui,sans-serif;padding:26px 16px 60px;
+  display:flex;gap:34px;justify-content:center;flex-wrap:wrap}
+.side{max-width:250px;padding-top:8px}
+.side h1{font-family:"Baloo 2";font-size:21px;font-weight:800}
+.side p{font-size:12px;color:#7a7490;line-height:1.6;margin-top:8px}
+.side .jumps{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.side button{border:none;border-radius:12px;padding:8px 12px;background:#fff;color:#6b5bb8;
+  font:700 11.5px Nunito;box-shadow:0 4px 12px rgba(154,138,214,.25),inset 2px 2px 4px rgba(255,255,255,.9);cursor:pointer}
+.side .note{margin-top:14px;font-size:11px;color:#9a94b0}
+.phone{width:332px;height:700px;border-radius:34px;overflow:hidden;position:relative;flex-shrink:0;
+  background:linear-gradient(170deg,#fdf3ea 0%,#f0ecff 58%,#e8f4ff 100%);color:#4a4458;
+  box-shadow:0 30px 70px rgba(90,70,140,.35)}
+.statusbar{display:flex;justify-content:space-between;padding:12px 20px 2px;font:10.5px "IBM Plex Mono";color:#8b85a0}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:6px 14px 0;gap:8px;overflow:hidden}
+.screen.active{display:flex;animation:screenIn .32s cubic-bezier(.2,.8,.3,1.1)}
+@keyframes screenIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.navbar{display:flex;align-items:center;justify-content:space-around;margin-top:auto;
+  background:rgba(255,255,255,.8);backdrop-filter:blur(10px);border-radius:22px 22px 0 0;
+  box-shadow:0 -8px 22px rgba(154,138,214,.18);padding:8px 10px 13px;position:relative;z-index:5}
+.nav{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;width:50px;font-weight:700;color:#a49dba;cursor:pointer}
+.nav.on{color:#6b5bb8}
+.scannav{width:56px;min-height:44px;border:none;border-radius:16px;cursor:pointer;color:#fff;
+  background:linear-gradient(160deg,#8fd0ff,#4f9cf0);box-shadow:0 8px 18px rgba(79,156,240,.45),inset 2px 2px 5px rgba(255,255,255,.55);
+  display:flex;align-items:center;justify-content:center}
+.scannav.dis{opacity:.45}
+.card{background:#fff;border-radius:20px;padding:12px;
+  box-shadow:inset 3px 3px 6px rgba(255,255,255,.95),inset -4px -4px 9px rgba(154,138,214,.13),0 10px 22px rgba(154,138,214,.2)}
+.hd{display:flex;justify-content:space-between;align-items:center}
+.hd b{font-family:"Baloo 2";font-size:18px;font-weight:800}
+.tok{font:9.5px "IBM Plex Mono";padding:3px 8px;border-radius:999px;font-weight:600;display:inline-block;white-space:nowrap}
+.tok.ok{background:#d9f5e6;color:#2e7d5b}.tok.bad{background:#ffdddd;color:#c03434}
+.tok.info{background:#dcebff;color:#2f6bb0}.tok.lila{background:#e6e0ff;color:#6b5bb8}
+.tok.warn{background:#ffefd6;color:#b0621f}
+.k{font-size:10.5px;font-weight:800;color:#8b85a0}
+.v{font-family:"IBM Plex Mono";font-size:11px;font-weight:600}
+.dim{font-size:10.5px;color:#8b85a0}
+button{font-family:Nunito}
+.facecard{display:flex;align-items:center;gap:12px;border-radius:22px;padding:10px;
+  background:linear-gradient(165deg,#ffffff,#f2edff);
+  box-shadow:inset 4px 4px 8px rgba(255,255,255,.95),inset -4px -5px 10px rgba(154,138,214,.15),0 12px 24px rgba(154,138,214,.24)}
+.facecard .txt{flex:1;min-width:0}
+.quote{font-family:"Baloo 2";font-weight:700;font-size:12px;color:#6b5bb8;margin-top:4px}
+.chipline{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.eye{transform-origin:center;animation:blink 5.2s infinite}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+.field{background:#fff;border-radius:16px;padding:12px 14px;color:#a49dba;font-size:12.5px;
+  box-shadow:inset 3px 3px 7px rgba(154,138,214,.14),inset -2px -2px 5px rgba(255,255,255,.9)}
+.field input{border:none;outline:none;background:none;width:100%;font:600 13px "IBM Plex Mono";color:#4a4458;letter-spacing:1px}
+.field input.nm{font-family:Nunito;letter-spacing:0}
+.btn{border:none;border-radius:18px;padding:13px 0 11px;width:100%;text-align:center;cursor:pointer;
+  font-family:"Baloo 2";font-weight:800;font-size:13.5px;color:#fff;transition:transform .12s;
+  background:linear-gradient(160deg,#b7a4f5,#9a82ea);box-shadow:0 9px 20px rgba(154,130,234,.45),inset 2px 2px 5px rgba(255,255,255,.5)}
+.btn:active{transform:scale(.95)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.widget{border-radius:20px;padding:9px 11px 10px;background:#fff;cursor:pointer;position:relative;
+  box-shadow:inset 3px 3px 6px rgba(255,255,255,.95),inset -4px -4px 9px rgba(154,138,214,.13),0 10px 22px rgba(154,138,214,.2);
+  transition:transform .14s}
+.widget:active{transform:scale(.95)}
+.widget .head{display:flex;justify-content:space-between;align-items:center}
+.widget .head .open{font:10px "IBM Plex Mono";color:#c6c0dd}
+.widget .val{font-family:"Baloo 2";font-weight:800;font-size:16px;margin-top:2px}
+.widget .val small{font-size:9.5px;font-weight:600;color:#8b85a0}
+.wide{grid-column:1/3}
+.arc{transition:stroke-dasharray .9s cubic-bezier(.3,1.2,.4,1)}
+.needle{transition:transform .9s cubic-bezier(.3,1.4,.4,1)}
+.batseg{display:flex;gap:2.5px;align-items:flex-end;height:22px;margin-top:5px}
+.batseg i{width:8px;height:100%;border-radius:3px;background:#ece7fa;transition:background .4s}
+.tof{position:relative;height:14px;border-radius:99px;background:#ece7fa;margin-top:7px}
+.tof .zone{position:absolute;top:0;bottom:0;opacity:.55}
+.tof .z1{left:0;width:33.3%;border-radius:99px 0 0 99px;background:#ffd9cf}
+.tof .z2{left:33.3%;width:33.3%;background:#fff3d6}
+.tof .z3{left:66.6%;width:33.4%;border-radius:0 99px 99px 0;background:#d9f5e6}
+.tof .dot{position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;
+  background:linear-gradient(160deg,#ff9d8f,#f0574f);box-shadow:0 4px 10px rgba(240,87,79,.4),inset 2px 2px 4px rgba(255,255,255,.6);
+  transition:left .9s cubic-bezier(.3,1.2,.4,1)}
+.tofscale{display:flex;justify-content:space-between;font:8.5px "IBM Plex Mono";color:#b6b0cc;margin-top:3px}
+.lvl{position:relative;width:58px;height:58px;border-radius:50%;background:#f2edff;flex-shrink:0;
+  box-shadow:inset 3px 3px 6px rgba(154,138,214,.25),inset -3px -3px 6px rgba(255,255,255,.9)}
+.lvl::before,.lvl::after{content:"";position:absolute;background:#d9d2f2;border-radius:99px}
+.lvl::before{left:50%;top:7px;bottom:7px;width:1.5px;margin-left:-.75px}
+.lvl::after{top:50%;left:7px;right:7px;height:1.5px;margin-top:-.75px}
+.lvl .ball{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,#b7e8cd,#5bbf92);box-shadow:0 4px 9px rgba(91,191,146,.5),inset 2px 2px 4px rgba(255,255,255,.7);
+  transition:margin .8s cubic-bezier(.3,1.5,.4,1)}
+.axis{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.quick{display:flex;gap:8px}
+.act{flex:1;border:none;border-radius:16px;padding:11px 0 10px;text-align:center;cursor:pointer;
+  font-family:"Baloo 2";font-weight:700;font-size:12px;color:#fff;transition:transform .12s;
+  box-shadow:0 7px 16px rgba(111,168,245,.35),inset 2px 2px 5px rgba(255,255,255,.5)}
+.act:active{transform:scale(.93)}
+.act:disabled{opacity:.45;transform:none}
+.a1{background:linear-gradient(160deg,#9ecbff,#6fa8f5)}
+.a2{background:linear-gradient(160deg,#b7a4f5,#9a82ea)}
+.a3{background:linear-gradient(160deg,#8fe0b8,#5ec497)}
+.act.red{background:linear-gradient(160deg,#ff8f8f,#f0574f);box-shadow:0 7px 16px rgba(240,87,79,.42),inset 2px 2px 5px rgba(255,255,255,.5)}
+.stopbtn{width:100%;min-height:44px;border:none;border-radius:16px;cursor:pointer;color:#fff;
+  font-family:"Baloo 2";font-weight:800;font-size:13px;letter-spacing:2px;
+  background:linear-gradient(160deg,#ff8f8f,#f0574f);box-shadow:0 8px 18px rgba(240,87,79,.42),inset 2px 2px 5px rgba(255,255,255,.5)}
+.stopbtn:active{transform:scale(.96)}
+.chatlist{flex:1;display:flex;flex-direction:column;gap:9px;overflow-y:auto;padding:2px 1px 6px}
+.bubble{max-width:80%;padding:10px 13px;font-size:12.5px;font-weight:600;line-height:1.45;border-radius:20px;animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:none}}
+.bub-me{margin-left:auto;background:linear-gradient(160deg,#9ecbff,#6fa8f5);color:#fff;border-bottom-right-radius:7px;
+  box-shadow:0 7px 16px rgba(111,168,245,.4)}
+.bub-bot{background:#fff;color:#4a4458;border-bottom-left-radius:7px;
+  box-shadow:inset 2px 2px 5px rgba(255,255,255,.9),inset -3px -4px 8px rgba(154,138,214,.12),0 7px 16px rgba(154,138,214,.2)}
+.src{font:9.5px "IBM Plex Mono";margin-top:4px;opacity:.65}
+.typing{display:inline-flex;gap:4px;padding:12px 14px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#b7aede;animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{30%{transform:translateY(-4px);opacity:.5}}
+.chatinput{display:flex;gap:8px}
+.chatinput .field{flex:1}
+.chatinput .field input{letter-spacing:0}
+.chatinput .send{width:46px;height:46px;border:none;border-radius:16px;cursor:pointer;
+  background:linear-gradient(160deg,#9ecbff,#6fa8f5);box-shadow:0 7px 16px rgba(111,168,245,.4),inset 2px 2px 5px rgba(255,255,255,.55);
+  color:#fff;font-size:16px}
+.chatinput.dis{opacity:.45}
+.viewfinder{aspect-ratio:4/3;border-radius:18px;position:relative;overflow:hidden;background:#0c0a18}
+.viewfinder canvas{width:100%;height:100%;display:block}
+.viewfinder .ovl{position:absolute;left:8px;top:8px;display:flex;gap:6px;align-items:center}
+.recdot{width:8px;height:8px;border-radius:50%;background:#ff5d5d;display:inline-block;animation:blink2 1s infinite}
+@keyframes blink2{50%{opacity:.2}}
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.album .ph{aspect-ratio:1;border-radius:14px;cursor:pointer;transition:transform .15s;
+  background:linear-gradient(150deg,#d7e6ff,#ead9ff 55%,#ffe3d6);box-shadow:0 6px 14px rgba(154,138,214,.3)}
+.album .ph:active{transform:scale(.93)}
+.member{display:flex;gap:10px;align-items:center;padding:10px;border-radius:16px;background:#fff;margin-bottom:8px;cursor:pointer;
+  box-shadow:inset 3px 3px 6px rgba(255,255,255,.95),inset -3px -3px 7px rgba(154,138,214,.12),0 6px 14px rgba(154,138,214,.2);
+  transition:transform .12s}
+.member:active{transform:scale(.97)}
+.member .av{width:34px;height:34px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.permchips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.pchip{font:8.5px "IBM Plex Mono";padding:1px 6px;border-radius:6px;background:#eef0fb;color:#6b5bb8}
+.pchip.off{background:#f1f1f3;color:#b9b9c2;text-decoration:line-through}
+.passcode{font:700 13px "IBM Plex Mono";letter-spacing:2px;color:#6b5bb8;background:#fff;border-radius:12px;
+  padding:9px 12px;display:flex;justify-content:space-between;align-items:center;
+  box-shadow:inset 3px 3px 7px rgba(154,138,214,.14),inset -2px -2px 5px rgba(255,255,255,.9)}
+.seg{display:flex;background:#ece7fa;border-radius:14px;padding:3px;gap:3px}
+.seg i{flex:1;text-align:center;padding:8px 0;border-radius:11px;font-size:11px;font-weight:700;color:#8b85a0;font-style:normal;cursor:pointer;transition:.2s}
+.seg i.on{background:#fff;color:#6b5bb8;box-shadow:0 3px 8px rgba(154,138,214,.3)}
+.audit{max-height:160px;overflow-y:auto}
+.arow{display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-bottom:1.5px dashed #ece7fa;font-size:11px}
+.arow:last-child{border-bottom:none}
+.arow .t{font:9.5px "IBM Plex Mono";opacity:.55;margin-right:8px}
+.arow .what{flex:1;font-weight:700}
+.togglerow{display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-bottom:1.5px dashed #ece7fa}
+.togglerow:last-child{border-bottom:none}
+.tgl{width:42px;height:24px;border-radius:99px;background:#e3def5;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;
+  box-shadow:0 2px 5px rgba(90,70,140,.3)}
+.tgl.on{background:#9a82ea}
+.tgl.on::after{left:21px}
+.tgl.dis{opacity:.45;pointer-events:none}
+.steps{display:flex;gap:6px;margin-bottom:8px}
+.steps i{flex:1;height:5px;border-radius:99px;background:#ece7fa;font-style:normal;transition:.3s}
+.steps i.on{background:#9a82ea}
+.dimwrap{position:absolute;inset:0;background:rgba(74,68,88,.45);backdrop-filter:blur(2px);z-index:9;
+  opacity:0;pointer-events:none;transition:opacity .3s}
+.dimwrap.open{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:10;max-height:86%;overflow-y:auto;
+  border-radius:26px 26px 0 0;background:linear-gradient(170deg,#ffffff,#f4f0ff);
+  box-shadow:0 -14px 34px rgba(74,68,88,.35);padding:12px 16px 20px;
+  transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.9,.3,1.05)}
+.sheet.open{transform:none}
+.grab{width:44px;height:5px;border-radius:99px;background:#d9d2f2;margin:0 auto 10px}
+.shd{display:flex;justify-content:space-between;align-items:center}
+.shd b{font-family:"Baloo 2";font-size:15px}
+.spark polyline{fill:none;stroke:#6fa8f5;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:300;stroke-dashoffset:300;transition:stroke-dashoffset 1.4s ease-out}
+.sheet.open .spark polyline{stroke-dashoffset:0}
+.minibtn{border:none;border-radius:12px;padding:8px 12px;font:700 11px Nunito;color:#fff;cursor:pointer;
+  background:linear-gradient(160deg,#9ecbff,#6fa8f5);box-shadow:0 5px 12px rgba(111,168,245,.4)}
+.minibtn.red{background:linear-gradient(160deg,#ff8f8f,#f0574f);box-shadow:0 5px 12px rgba(240,87,79,.4)}
+.stopoverlay{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;
+  background:radial-gradient(240px 200px at 50% 42%,rgba(240,87,79,.32),rgba(30,20,30,.88) 70%)}
+.stopoverlay.open{display:flex;animation:stopin .3s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes stopin{from{opacity:0;transform:scale(1.1)}to{opacity:1;transform:none}}
+.stopoverlay .b1{font-family:"Baloo 2";font-weight:800;font-size:36px;color:#fff;letter-spacing:4px;
+  text-shadow:0 0 30px rgba(255,90,90,.8);animation:thump .5s cubic-bezier(.2,1.4,.3,1)}
+@keyframes thump{from{transform:scale(.6)}to{transform:scale(1)}}
+.stopoverlay .sub2{font-size:12px;color:#ffd9d9;text-align:center;line-height:1.7}
+.scanline{position:absolute;left:12%;right:12%;height:3px;border-radius:99px;background:#7ec8ff;
+  box-shadow:0 0 14px #7ec8ff;animation:scanmv 1.6s ease-in-out infinite alternate}
+@keyframes scanmv{from{top:18%}to{top:78%}}
+.netgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:2px}
+.netcell{display:flex;flex-direction:column;align-items:center;gap:3px;background:#f6f4fd;border-radius:12px;padding:7px 2px}
+.netcell .k{font-size:9px;font-weight:800;color:#8b85a0;white-space:nowrap}
+.it{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;white-space:nowrap}
+.finger{width:76px;height:76px;border-radius:26px;border:none;cursor:pointer;margin:0 auto;display:flex;
+  align-items:center;justify-content:center;background:linear-gradient(160deg,#dcebff,#e6e0ff);
+  box-shadow:inset 3px 3px 8px rgba(154,138,214,.25),inset -3px -3px 8px rgba(255,255,255,.95),0 8px 18px rgba(154,138,214,.3);
+  transition:transform .12s}
+.finger:active{transform:scale(.92)}
+.lockcard{text-align:center;padding:26px 14px}
+.gated{opacity:.45;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="side">
+  <h1>Companion Console<br>可交互原型 v7</h1>
+  <p>v7:① 连接卡每行一个 radio(Wi-Fi/蓝牙)各自带连接状态;② 首页快捷区恢复为 看一眼/实时画面/说句话,STOP 通栏在其下;③ 权限=密码携带的完整能力集,共 8 项(对话/拍照与实时/语音/运动/网络开关/扫码登 U5/行为策略/闹钟),授权人员也能进「设置·审计」(生物登记、扫 U5 等),仅「人员与权限」排除;④ UI 按当前登录人权限实时禁用——用 1234(妈妈)登录:拍照与实时、Wi-Fi/蓝牙开关、行为策略都被锁。</p>
+  <div class="jumps">
+    <button onclick="show('s-login')">登录</button><button onclick="show('s-home')">首页</button>
+    <button onclick="show('s-chat')">对话</button><button onclick="show('s-media')">媒体</button>
+    <button onclick="show('s-admin')">管理</button>
+  </div>
+  <p class="note">密码:8888=管理员(你,全能力),1234=授权人员(按授予的能力集)。识别/二维码/无线开关/闹钟播报 = 固件任务(AWAITING API)。</p>
+</div>
+
+<div class="phone">
+  <div class="statusbar"><span id="clock">09:41</span><span id="sb-role">未连接</span></div>
+
+  <!-- 登录 -->
+  <div class="screen active" id="s-login">
+    <div class="hd" style="margin-top:6px"><b style="font-family:'Baloo 2';font-size:20px">阿伴控制台</b></div>
+    <div class="facecard" style="justify-content:center;padding:14px">
+      <svg width="100" height="68" viewBox="0 0 96 66">
+        <rect x="2" y="2" width="92" height="62" rx="20" fill="#f7f4ff"/>
+        <rect x="2" y="2" width="92" height="62" rx="20" fill="none" stroke="#e6e0ff" stroke-width="2.5"/>
+        <rect x="26" y="20" width="9" height="17" rx="4.5" fill="#4a4458" class="eye"/>
+        <rect x="61" y="20" width="9" height="17" rx="4.5" fill="#4a4458" class="eye"/>
+        <path d="M38 44 q10 8 20 0" fill="none" stroke="#4a4458" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="hd"><span class="k">密码登录</span><span class="tok lila">密码决定你的全部权限</span></div>
+    <div class="field"><input id="passInput" type="password" placeholder="输入 4 位密码"></div>
+    <button class="btn" id="loginBtn" onclick="loginPass()">登录</button>
+    <div id="loginErr" style="text-align:center"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="act a1" onclick="loginBio('face')">人脸识别</button>
+      <button class="act a3" onclick="loginBio('voice')">声纹识别</button>
+    </div>
+    <button class="finger" onclick="loginFinger()" aria-label="指纹登录">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8f86c0" stroke-width="1.7" stroke-linecap="round">
+        <path d="M12 11a3 3 0 0 0-3 3c0 2-.5 3.5-1.2 4.5"/>
+        <path d="M12 11a3 3 0 0 1 3 3c0 2.5.4 4 1 5"/>
+        <path d="M9.5 8.6A5 5 0 0 1 17 14c0 1.8.2 3.2.6 4.4"/>
+        <path d="M7 10a5 5 0 0 1 8.6-2.6"/>
+        <path d="M12 3a9 9 0 0 1 9 9c0 1.4-.1 2.8-.3 4"/>
+        <path d="M4.6 6.2A9 9 0 0 0 3 12c0 2 .3 3.6.8 5"/>
+      </svg>
+    </button>
+    <div style="text-align:center;font-size:10px;color:#9a94b0;margin-top:-2px">指纹登录(解锁本机已存密码)</div>
+    <p style="font-size:10px;color:#9a94b0;line-height:1.6">密码由管理员添加人员时自动生成(4 位数字);登录后 App 按你的权限集呈现功能。人脸/声纹在设备侧识别后签发会话(需本人已登记)。</p>
+  </div>
+
+  <!-- 首页 -->
+  <div class="screen" id="s-home">
+    <div class="hd"><b>阿伴</b><span class="tok ok">SAFE_IDLE</span></div>
+    <div class="facecard">
+      <svg width="86" height="58" viewBox="0 0 96 66">
+        <rect x="2" y="2" width="92" height="62" rx="20" fill="#f7f4ff"/>
+        <rect x="2" y="2" width="92" height="62" rx="20" fill="none" stroke="#e6e0ff" stroke-width="2.5"/>
+        <rect x="26" y="20" width="9" height="17" rx="4.5" fill="#4a4458" class="eye"/>
+        <rect x="61" y="20" width="9" height="17" rx="4.5" fill="#4a4458" class="eye"/>
+        <path d="M38 44 q10 8 20 0" fill="none" stroke="#4a4458" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div class="txt">
+        <span class="tok info">KNOWN · 3 天未见</span>
+        <div class="chipline">
+          <span class="tok bad">CAM OFF</span><span class="tok ok">MIC ON</span><span class="tok warn">移动 未安装</span>
+        </div>
+        <div class="quote">"我在等你回家。"</div>
+      </div>
+    </div>
+    <div class="card" style="padding:10px 12px">
+      <div class="togglerow" style="border-bottom:1.5px dashed #ece7fa;padding-bottom:9px">
+        <span class="it">Wi-Fi</span>
+        <span class="tgl on" id="tglWifi" onclick="toggleWifi()"></span>
+        <span class="tok info" id="wifiChip" style="margin-left:auto">已连接 · Home-Fi</span>
+      </div>
+      <div class="togglerow" style="padding-top:9px">
+        <span class="it">蓝牙</span>
+        <span class="tgl on" id="tglBt" onclick="toggleBt(this)"></span>
+        <span class="tok lila" id="btChip" style="margin-left:auto">可配对</span>
+      </div>
+      <div class="netgrid">
+        <div class="netcell"><span class="k">S3 网络</span><span class="tok ok">ONLINE</span></div>
+        <div class="netcell"><span class="k">U5 链路</span><span class="tok ok">AVAILABLE</span></div>
+        <div class="netcell"><span class="k">ESP-12F</span><span class="tok bad">OFFLINE</span></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="widget" onclick="openSheet('sheet-temp')"><div class="head"><span class="k">温度</span><span class="open">↗</span></div>
+        <svg width="100" height="54" viewBox="0 0 100 58">
+          <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#ece7fa" stroke-width="8" stroke-linecap="round"/>
+          <path class="arc" id="tempArc" d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#f0a35e" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+          <g class="needle" id="tempNeedle" style="transform-origin:50px 52px;transform:rotate(-84deg)"><line x1="50" y1="52" x2="50" y2="25" stroke="#4a4458" stroke-width="3" stroke-linecap="round"/></g>
+          <circle cx="50" cy="52" r="4.5" fill="#4a4458"/>
+        </svg>
+        <div class="val"><span id="tempVal">24.5</span><small>°C · 舒适</small></div>
+      </div>
+      <div class="widget" onclick="openSheet('sheet-hum')"><div class="head"><span class="k">湿度</span><span class="open">↗</span></div>
+        <svg width="100" height="54" viewBox="0 0 100 58">
+          <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#ece7fa" stroke-width="8" stroke-linecap="round"/>
+          <path class="arc" id="humArc" d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#5ec497" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+          <g class="needle" id="humNeedle" style="transform-origin:50px 52px;transform:rotate(-84deg)"><line x1="50" y1="52" x2="50" y2="25" stroke="#4a4458" stroke-width="3" stroke-linecap="round"/></g>
+          <circle cx="50" cy="52" r="4.5" fill="#4a4458"/>
+        </svg>
+        <div class="val"><span id="humVal">45</span><small>% · 舒适</small></div>
+      </div>
+      <div class="widget" onclick="openSheet('sheet-bat')"><div class="head"><span class="k">电量</span><span class="open">↗</span></div>
+        <div class="batseg" id="batseg"></div>
+        <div class="val"><span id="batVal">82</span><small>% · 未充电</small></div>
+      </div>
+      <div class="widget" onclick="openSheet('sheet-tof')"><div class="head"><span class="k">ToF 距离</span><span class="open">↗</span></div>
+        <div class="tof"><i class="zone z1"></i><i class="zone z2"></i><i class="zone z3"></i><i class="dot" id="tofDot"></i></div>
+        <div class="tofscale"><span>近</span><span>中</span><span>远</span></div>
+        <div class="val"><span id="tofVal">320</span><small>mm · 注意</small></div>
+      </div>
+      <div class="widget wide" onclick="openSheet('sheet-mpu')"><div class="head"><span class="k">MPU6050 姿态</span><span class="open">↗</span></div>
+        <div style="display:flex;align-items:center;gap:13px;margin-top:2px">
+          <div class="lvl"><i class="ball" id="mpuBall"></i></div>
+          <div style="flex:1">
+            <div class="val" style="font-size:15px" id="mpuState">STABLE <small>· 静止</small></div>
+            <div class="axis"><span class="tok lila">X <span id="ax">+0.4</span>°</span><span class="tok lila">Y <span id="ay">-0.2</span>°</span><span class="tok lila">Z <span id="az">312.0</span>°</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="quick">
+      <button class="act a1" id="qSee" onclick="mediaGo('photo')">看一眼</button>
+      <button class="act a2" id="qLive" onclick="mediaGo('live')">实时画面</button>
+      <button class="act a3" id="qSay" onclick="show('s-chat')">说句话</button>
+    </div>
+    <button class="stopbtn" onclick="fireStop()">STOP · 紧急停止</button>
+    <div class="navbar"><div class="nav on" onclick="show('s-home')">首页</div><div class="nav" onclick="show('s-chat')">对话</div><button class="scannav" id="scanNav" onclick="openScan()" aria-label="扫码登录 U5"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></button><div class="nav" onclick="show('s-media')">媒体</div><div class="nav" onclick="show('s-admin')">管理</div></div>
+  </div>
+
+  <!-- 对话 -->
+  <div class="screen" id="s-chat">
+    <div class="hd"><b>对话</b><span class="tok ok" id="chatConn">ONLINE</span></div>
+    <div class="chatlist" id="chatlist">
+      <div class="bubble bub-me">今天房间温度怎么样?</div>
+      <div class="bubble bub-bot">室内 24.5°C、湿度 45%,都很舒适。<div class="src">SOURCE ONLINE-AI · OK</div></div>
+    </div>
+    <div class="chatinput" id="chatBar">
+      <div class="field" style="flex:1"><input id="chatInput" placeholder="输入消息…"></div>
+      <button class="send" id="btnSend" onclick="sendChat()">➤</button>
+    </div>
+    <div class="navbar"><div class="nav" onclick="show('s-home')">首页</div><div class="nav on">对话</div><button class="scannav" id="scanNav2" onclick="openScan()" aria-label="扫码登录 U5"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></button><div class="nav" onclick="show('s-media')">媒体</div><div class="nav" onclick="show('s-admin')">管理</div></div>
+  </div>
+
+  <!-- 媒体 -->
+  <div class="screen" id="s-media">
+    <div class="hd"><b>看一眼 · 媒体</b><span class="tok bad" id="liveTag" style="display:none"><span class="recdot"></span> LIVE</span><span class="tok" id="liveIdle" style="background:#ece7fa;color:#8b85a0">待机</span></div>
+    <div class="card" style="padding:11px">
+      <div class="hd" style="margin-bottom:8px"><span class="k">实时画面 · MJPEG 解码</span></div>
+      <div class="viewfinder"><canvas id="liveCanvas" width="280" height="210"></canvas>
+        <div class="ovl" id="liveOvl" style="display:none"><span class="recdot"></span>
+          <span class="tok" style="background:rgba(0,0,0,.45);color:#fff"><span id="liveSec">00:00</span> · <span id="liveN">0</span> 帧 · 5 fps</span></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:9px">
+        <button class="act a2" id="btnLive" onclick="toggleLive()">开始实时画面</button>
+        <button class="act a1" id="btnPhoto" onclick="takePhoto()">单帧照片</button>
+      </div>
+      <div style="margin-top:8px"><span class="tok info" id="mediaState">privacy gate: camera ENABLED</span></div>
+      <div style="margin-top:6px"><span class="tok warn">当前固件限 ≤6s · 实时长会话 = 固件任务(隐私开关/STOP 随时断流)</span></div>
+    </div>
+    <div class="card">
+      <div class="hd" style="margin-bottom:8px"><span class="k">已保存(上限 20)</span><span class="tok lila">12/20</span></div>
+      <div class="album">
+        <div class="ph"></div><div class="ph" style="background:linear-gradient(150deg,#ffe3d6,#d7e6ff)"></div>
+        <div class="ph" style="background:linear-gradient(150deg,#e8ffe0,#d7e6ff)"></div><div class="ph"></div>
+        <div class="ph" style="background:linear-gradient(150deg,#f3e0ff,#ffe3d6)"></div><div class="ph"></div>
+      </div>
+    </div>
+    <div class="navbar"><div class="nav" onclick="show('s-home')">首页</div><div class="nav" onclick="show('s-chat')">对话</div><button class="scannav" id="scanNav3" onclick="openScan()" aria-label="扫码登录 U5"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></button><div class="nav on">媒体</div><div class="nav" onclick="show('s-admin')">管理</div></div>
+  </div>
+
+  <!-- 管理 -->
+  <div class="screen" id="s-admin">
+    <div id="admin-locked" class="card lockcard" style="margin-top:20px;display:none">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#8f86c0" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <div style="font-family:'Baloo 2';font-weight:800;font-size:15px;margin-top:8px">仅管理员可进入</div>
+      <p class="dim" style="margin-top:6px;line-height:1.6">人员与权限由密码身份决定;授权人员无此权限,也不能添加新人员。</p>
+    </div>
+    <div id="admin-main" style="display:flex;flex-direction:column;gap:8px;flex:1;overflow:hidden">
+      <div class="hd"><b>管理</b><span class="tok ok" id="adminChip">ADMIN · 仅你</span></div>
+      <div class="seg" id="adminTabs">
+        <i class="on" onclick="adminTab('members',this)">人员与权限</i><i onclick="adminTab('settings',this)">设置 · 审计</i>
+      </div>
+      <div id="admin-members" style="flex:1;overflow-y:auto;padding-bottom:4px">
+        <div id="memberList"></div>
+        <button class="btn" style="margin-top:6px" onclick="openWizard()">+ 添加授权人员</button>
+        <div class="card" style="margin-top:10px">
+          <div class="k" style="margin-bottom:4px">人员模型</div>
+          <p style="font-size:11px;line-height:1.65;color:#6d6786">所有人员都是<b>授权人员</b>:有效期可设<b>永久</b>或<b>指定时间</b>(到期自动失效)。<b>密码</b>为 4 位数字,添加时自动生成;密码决定其全部权限。<b>人脸/声纹/指纹</b>由本人登录后自行登记。<b>管理员只有你</b>:双因子免 PIN 进 U5 管理菜单;授权人员无人员管理权。</p>
+        </div>
+      </div>
+      <div id="admin-settings" style="flex:1;overflow-y:auto;display:none;padding-bottom:4px">
+        <div class="card">
+          <div class="k" style="margin-bottom:6px">我的生物登记(由本人执行)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="minibtn" id="bioFace" onclick="bioEnroll(this,'人脸')">登记人脸</button>
+            <button class="minibtn" id="bioVoice" onclick="bioEnroll(this,'声纹')">登记声纹</button>
+            <button class="minibtn" id="bioFinger" onclick="bioEnroll(this,'指纹')">登记指纹</button>
+          </div>
+          <div class="dim" style="margin-top:6px">指纹登记后可用指纹快速解锁本机密码登录;声纹登记按提示读出随机数字。</div>
+        </div>
+        <div class="card" style="margin-top:9px" id="cardScan">
+          <div class="k" style="margin-bottom:6px">扫一扫登录 U5 UI</div>
+          <button class="btn" id="btnScan" style="padding:10px 0 8px" onclick="openScan()">扫码让 U5 以我的身份登录</button>
+          <div class="dim" style="margin-top:6px">需要「扫码登录 U5」权限。</div>
+        </div>
+        <div class="card" style="margin-top:9px" id="cardAlarm">
+          <div class="k" style="margin-bottom:6px">闹钟</div>
+          <div id="alarmList">
+            <div class="togglerow"><span><b style="font-size:12.5px">07:00</b> <span class="dim">工作日 · 叫我起床</span></span><span style="display:flex;gap:8px;align-items:center"><span class="tgl on" onclick="this.classList.toggle('on')"></span><button class="minibtn red" style="padding:4px 9px" onclick="delAlarm(this)">删</button></span></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <div class="field" style="flex:0 0 92px;padding:9px 12px"><input id="alarmTime" placeholder="06:30" style="font-family:'IBM Plex Mono';letter-spacing:0"></div>
+            <div class="field" style="flex:1;padding:9px 12px"><input id="alarmLabel" placeholder="叫醒我 / 提醒…"></div>
+            <button class="minibtn" onclick="addAlarm()">添加</button>
+          </div>
+          <div style="margin-top:8px"><span class="tok warn">响铃 = 表情 + 语音 · 需 S3 调度/TTS 任务 · 闹钟可越过静音时段</span></div>
+        </div>
+        <div class="card" style="margin-top:9px" id="cardPolicy">
+          <div class="k" style="margin-bottom:6px">活跃值</div>
+          <div class="seg"><i onclick="lvlPick(this,0)">低</i><i class="on" onclick="lvlPick(this,1)">中</i><i onclick="lvlPick(this,2)">高</i></div>
+          <p class="dim" id="lvlDesc" style="margin-top:7px;line-height:1.6">情绪线索足够强时,主动打招呼一次;等你 20 秒没回应就安静下来。</p>
+        </div>
+        <div class="card" style="margin-top:9px" id="cardQuiet">
+          <div class="k" style="margin-bottom:6px">静音时段(闹钟除外)</div>
+          <div class="hd" style="justify-content:flex-start;gap:10px">
+            <button class="minibtn" onclick="stepper('qs',-30)">−</button><span class="v" id="qs">22:30</span>
+            <span style="color:#8b85a0">→</span><span class="v" id="qe">08:00</span><button class="minibtn" onclick="stepper('qe',30)">+</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:9px">
+          <div class="k" style="margin-bottom:4px">审计流(实时)</div>
+          <div class="audit" id="audit"></div>
+        </div>
+      </div>
+    </div>
+    <div class="navbar"><div class="nav" onclick="show('s-home')">首页</div><div class="nav" onclick="show('s-chat')">对话</div><button class="scannav" id="scanNav4" onclick="openScan()" aria-label="扫码登录 U5"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></button><div class="nav" onclick="show('s-media')">媒体</div><div class="nav on">管理</div></div>
+  </div>
+
+  <!-- 详情面板 -->
+  <div class="dimwrap" id="dimwrap" onclick="closeSheets()"></div>
+
+  <div class="sheet" id="sheet-temp">
+    <div class="grab"></div>
+    <div class="shd"><b>温度 · 详情</b><span class="tok ok">CURRENT · 12s</span></div>
+    <div style="display:flex;justify-content:center">
+      <svg width="180" height="102" viewBox="0 0 100 58">
+        <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#ece7fa" stroke-width="10" stroke-linecap="round"/>
+        <path d="M33.4 52 A16.6 16.6 0 0 1 66.6 52" fill="none" stroke="#c9f2dd" stroke-width="10" stroke-linecap="round" opacity=".9"/>
+        <path class="arc" id="tempArc2" d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#f0a35e" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+        <g class="needle" id="tempNeedle2" style="transform-origin:50px 52px;transform:rotate(-84deg)"><line x1="50" y1="52" x2="50" y2="22" stroke="#4a4458" stroke-width="3.2" stroke-linecap="round"/></g>
+        <circle cx="50" cy="52" r="5" fill="#4a4458"/>
+        <text x="10" y="57" font-size="5.5" fill="#b6b0cc" font-family="IBM Plex Mono">-10</text>
+        <text x="82" y="57" font-size="5.5" fill="#b6b0cc" font-family="IBM Plex Mono">40</text>
+      </svg>
+    </div>
+    <div style="display:flex;justify-content:center;gap:6px"><span class="tok lila">舒适带 18–28°C</span><span class="tok ok" id="tempBig">24.5°C</span></div>
+    <div style="display:flex;justify-content:center;margin-top:8px"><button class="minibtn" onclick="heatUp()">模拟升温 +0.8°C</button></div>
+    <div class="card" style="margin-top:10px;padding:10px 12px;border-radius:16px">
+      <div class="k" style="margin-bottom:4px">近 1 小时趋势</div>
+      <svg class="spark" width="100%" height="42" viewBox="0 0 260 42" preserveAspectRatio="none"><polyline points="0,30 26,32 52,28 78,34 104,26 130,29 156,20 182,24 208,14 234,18 260,12"/></svg>
+      <div class="hd" style="margin-top:6px"><span class="dim">最低 <span class="v">21.2</span></span><span class="dim">现在 <span class="v" id="tempNow">24.5</span></span><span class="dim">最高 <span class="v">26.1</span></span></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet-hum">
+    <div class="grab"></div>
+    <div class="shd"><b>湿度 · 详情</b><span class="tok ok">CURRENT · 12s</span></div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <svg width="120" height="70" viewBox="0 0 100 58">
+        <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#ece7fa" stroke-width="10" stroke-linecap="round"/>
+        <path class="arc" id="humArc2" d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#5ec497" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+        <g class="needle" id="humNeedle2" style="transform-origin:50px 52px;transform:rotate(-84deg)"><line x1="50" y1="52" x2="50" y2="22" stroke="#4a4458" stroke-width="3.2" stroke-linecap="round"/></g>
+        <circle cx="50" cy="52" r="5" fill="#4a4458"/>
+      </svg>
+      <div><div style="font-family:'Baloo 2';font-weight:800;font-size:24px" id="humBig">45%</div><span class="tok lila">舒适带 30–70%</span></div>
+    </div>
+    <div class="card" style="margin-top:10px;padding:10px 12px;border-radius:16px">
+      <div class="k" style="margin-bottom:4px">近 1 小时趋势</div>
+      <svg class="spark" width="100%" height="42" viewBox="0 0 260 42" preserveAspectRatio="none"><polyline points="0,26 26,24 52,28 78,22 104,25 130,19 156,23 182,17 208,20 234,15 260,18"/></svg>
+      <div class="hd" style="margin-top:6px"><span class="dim">最低 <span class="v">41</span></span><span class="dim">现在 <span class="v" id="humNow">45</span></span><span class="dim">最高 <span class="v">48</span></span></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet-bat">
+    <div class="grab"></div>
+    <div class="shd"><b>电量 · 详情</b><span class="tok lila">NOMINAL</span></div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <svg width="120" height="64" viewBox="0 0 120 64">
+        <rect x="4" y="10" width="104" height="44" rx="14" fill="#f7f4ff" stroke="#e6e0ff" stroke-width="3"/>
+        <rect x="110" y="24" width="7" height="16" rx="3" fill="#e6e0ff"/>
+        <rect x="10" y="16" id="batFill" width="0" height="32" rx="9" fill="url(#batgrad)"/>
+        <defs><linearGradient id="batgrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fd9b5"/><stop offset="1" stop-color="#5bbf92"/></linearGradient></defs>
+      </svg>
+      <div><div style="font-family:'Baloo 2';font-weight:800;font-size:26px" id="batBig">82%</div><span class="tok info">外部供电未接入</span></div>
+    </div>
+    <div class="card" style="margin-top:10px;padding:8px 12px;border-radius:16px">
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:11.5px"><span class="k">预计续航</span><span class="v">约 4.2 小时(演示估算)</span></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:11.5px"><span class="k">低电量阈值</span><span class="v">20% · 由电源策略决定</span></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet-tof">
+    <div class="grab"></div>
+    <div class="shd"><b>ToF 距离 · 详情</b><span class="tok warn">注意</span></div>
+    <div style="text-align:center;padding:6px 0">
+      <div style="font-family:'Baloo 2';font-weight:800;font-size:34px" id="tofBig">320<small style="font-size:14px;color:#8b85a0"> mm</small></div>
+      <span class="tok warn">< 300mm 视为阻挡(U5 feed 策略)</span>
+    </div>
+    <div class="card" style="margin-top:8px;padding:10px 12px;border-radius:16px">
+      <div class="k" style="margin-bottom:4px">近 1 分钟轨迹</div>
+      <svg class="spark" width="100%" height="42" viewBox="0 0 260 42" preserveAspectRatio="none"><polyline points="0,10 30,12 60,16 90,14 120,22 150,20 180,28 210,26 240,32 260,34"/></svg>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet-mpu">
+    <div class="grab"></div>
+    <div class="shd"><b>MPU6050 · 三轴姿态</b><span class="tok ok" id="mpuState2">STABLE</span></div>
+    <div style="display:flex;gap:16px;align-items:center;margin-top:4px">
+      <div class="lvl" style="width:76px;height:76px"><i class="ball" id="mpuBall2"></i></div>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1.5px dashed #ece7fa"><span class="k">X 俯仰</span><span class="v" id="mx2">+0.4°</span></div>
+        <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1.5px dashed #ece7fa"><span class="k">Y 横滚</span><span class="v" id="my2">-0.2°</span></div>
+        <div style="display:flex;justify-content:space-between;padding:5px 0"><span class="k">Z 偏航</span><span class="v" id="mz2">312.0°</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:10px;padding:10px 12px;border-radius:16px">
+      <div class="k" style="margin-bottom:4px">Z 轴偏航罗盘(俯视,顺时针 0→360°)</div>
+      <div style="display:flex;justify-content:center">
+        <svg width="150" height="150" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="52" fill="#f7f4ff" stroke="#e6e0ff" stroke-width="2.5"/>
+          <circle cx="70" cy="70" r="42" fill="none" stroke="#ece7fa" stroke-width="1.5"/>
+          <g font-family="IBM Plex Mono" font-size="8" fill="#8b85a0" text-anchor="middle">
+            <text x="70" y="13">0°</text><text x="130" y="73">90°</text><text x="70" y="133">180°</text><text x="10" y="73">270°</text>
+          </g>
+          <g stroke="#cfc8ea" stroke-width="1.5">
+            <line x1="70" y1="18" x2="70" y2="24"/><line x1="122" y1="70" x2="116" y2="70"/>
+            <line x1="70" y1="122" x2="70" y2="116"/><line x1="18" y1="70" x2="24" y2="70"/>
+          </g>
+          <g id="yawNeedle" style="transform-origin:70px 70px;transform:rotate(312deg)">
+            <path d="M70 34 L76 74 L70 66 L64 74 Z" fill="#6b5bb8"/>
+            <line x1="70" y1="66" x2="70" y2="88" stroke="#b7a4f5" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <circle cx="70" cy="70" r="5" fill="#6b5bb8"/>
+        </svg>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:4px"><span class="k">静止阈值</span><span class="v">5 000 mdps · 由 U5 feed 策略决定</span></div>
+    </div>
+  </div>
+
+  <!-- 成员详情 -->
+  <div class="sheet" id="sheet-member">
+    <div class="grab"></div>
+    <div class="shd"><b id="pmName">妈妈</b><span class="tok lila" id="pmRole">授权人员 · 永久</span></div>
+    <div class="k" style="margin:10px 0 4px">登录密码(4 位数字 · 登录 App 与 U5 UI)</div>
+    <div class="passcode"><span id="pmPass">1234</span><button class="minibtn" onclick="this.textContent='已复制 ✓'">复制</button></div>
+    <div class="k" style="margin:10px 0 2px">权限(密码携带的完整能力集)</div>
+    <div class="card" style="padding:4px 12px;border-radius:16px">
+      <div class="togglerow"><span style="font-size:12px;font-weight:700">文字对话</span><span class="tgl on" onclick="this.classList.toggle('on')"></span></div>
+      <div class="togglerow"><span style="font-size:12px;font-weight:700">拍照与实时画面</span><span class="tgl" onclick="this.classList.toggle('on')"></span></div>
+      <div class="togglerow"><span style="font-size:12px;font-weight:700">语音控制</span><span class="tgl on" onclick="this.classList.toggle('on')"></span></div>
+      <div class="togglerow"><span style="font-size:12px;font-weight:700">运动意图(STOP 之外)</span><span class="tgl" onclick="this.classList.toggle('on')"></span></div>
+      <div class="togglerow"><span style="font-size:12px;font-weight:700">网络开关(Wi-Fi · 蓝牙)</span><span class="tgl" onclick="this.classList.toggle('on')"></span></div>
+      <div class="togglerow"><span style="font-size:12px;font-weight:700">扫码登录 U5</span><span class="tgl on" onclick="this.classList.toggle('on')"></span></div>
+      <div class="togglerow"><span style="font-size:12px;font-weight:700">行为策略(活跃值 · 静音时段)</span><span class="tgl" onclick="this.classList.toggle('on')"></span></div>
+      <div class="togglerow"><span style="font-size:12px;font-weight:700">闹钟与提醒</span><span class="tgl on" onclick="this.classList.toggle('on')"></span></div>
+    </div>
+    <div class="k" style="margin:10px 0 2px">生物因子(由本人登录后自行登记)</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap"><span class="tok ok">人脸 已登记</span><span class="tok bad">声纹 未登记</span><span class="tok bad">指纹 未登记</span></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="minibtn" onclick="closeSheets()">保存</button>
+      <button class="minibtn" onclick="this.textContent='密码已重置 ✓';document.getElementById('pmPass').textContent=genPass()">重置密码</button>
+      <button class="minibtn red" onclick="delMember()">删除人员</button>
+    </div>
+    <p style="font-size:10px;color:#9a94b0;margin-top:8px">删除即清空生物模板、密码失效(epoch),写入审计。STOP 永远可用,不受权限约束。</p>
+  </div>
+
+  <!-- 添加向导 -->
+  <div class="sheet" id="sheet-wizard">
+    <div class="grab"></div>
+    <div class="steps"><i class="on" id="ws1"></i><i id="ws2"></i></div>
+    <div id="wstep1">
+      <div class="shd"><b>① 称呼 · 有效期 · 权限</b><span class="tok lila">1/2</span></div>
+      <div class="field" style="margin-top:4px"><input id="wizName" placeholder="称呼(如:妈妈)"></div>
+      <div class="k" style="margin:10px 0 4px">有效期</div>
+      <div class="seg"><i class="on" onclick="wizValid(this,true)">永久</i><i onclick="wizValid(this,false)">定时</i></div>
+      <div class="field" id="wizUntilWrap" style="display:none;margin-top:6px;padding:10px 12px">
+        <input type="datetime-local" id="wizUntil" value="2026-10-01T18:00" style="letter-spacing:0">
+      </div>
+      <div class="k" style="margin:10px 0 2px">权限(密码携带的完整能力集)</div>
+      <div class="card" style="padding:4px 12px;border-radius:16px">
+        <div class="togglerow"><span style="font-size:12px;font-weight:700">文字对话</span><span class="tgl on" onclick="this.classList.toggle('on')"></span></div>
+        <div class="togglerow"><span style="font-size:12px;font-weight:700">拍照与实时画面</span><span class="tgl" onclick="this.classList.toggle('on')"></span></div>
+        <div class="togglerow"><span style="font-size:12px;font-weight:700">语音控制</span><span class="tgl on" onclick="this.classList.toggle('on')"></span></div>
+        <div class="togglerow"><span style="font-size:12px;font-weight:700">运动意图</span><span class="tgl" onclick="this.classList.toggle('on')"></span></div>
+        <div class="togglerow"><span style="font-size:12px;font-weight:700">网络开关(Wi-Fi · 蓝牙)</span><span class="tgl" onclick="this.classList.toggle('on')"></span></div>
+        <div class="togglerow"><span style="font-size:12px;font-weight:700">扫码登录 U5</span><span class="tgl on" onclick="this.classList.toggle('on')"></span></div>
+        <div class="togglerow"><span style="font-size:12px;font-weight:700">行为策略(活跃值 · 静音时段)</span><span class="tgl" onclick="this.classList.toggle('on')"></span></div>
+        <div class="togglerow"><span style="font-size:12px;font-weight:700">闹钟与提醒</span><span class="tgl on" onclick="this.classList.toggle('on')"></span></div>
+      </div>
+      <button class="btn" style="margin-top:10px" onclick="wizFinish()">生成密码</button>
+    </div>
+    <div id="wstep2" style="display:none">
+      <div class="shd"><b>② 登记完成</b><span class="tok ok">密码已生成</span></div>
+      <p style="font-size:12px;margin:6px 0">4 位登录密码已生成,请当面交付;本人登录后可自行登记人脸、声纹与指纹:</p>
+      <div class="passcode"><span id="wizPass">4827</span><button class="minibtn" onclick="this.textContent='已复制 ✓'">复制</button></div>
+      <div class="dim" id="wizValidNote" style="font-size:10.5px;margin-top:8px"></div>
+      <button class="btn" style="margin-top:10px" onclick="wizSave()">保存并关闭</button>
+    </div>
+  </div>
+
+  <!-- 扫码登录 U5 -->
+  <div class="stopoverlay" id="scanOv" style="background:rgba(10,10,16,.94)">
+    <div class="k" style="color:#cfe4ff">对准 U5 屏幕上的登录二维码</div>
+    <div style="width:180px;height:180px;border-radius:22px;border:2.5px solid #7ec8ff;position:relative;overflow:hidden;
+      box-shadow:0 0 30px rgba(126,200,255,.4);display:flex;align-items:center;justify-content:center">
+      <div class="scanline"></div>
+      <span class="tok" style="background:rgba(0,0,0,.4);color:#9fd4ff" id="scanState">搜索中…</span>
+    </div>
+    <div class="sub2" id="scanInfo">把 U5 界面以当前人员身份登录(一次性令牌 · AWAITING API)</div>
+    <button class="minibtn" style="background:#fff;color:#4a4458" onclick="closeScan()">取消</button>
+  </div>
+
+  <div class="stopoverlay" id="stopOv">
+    <div class="b1">STOP</div>
+    <span class="tok bad" style="font-size:12px">SENT · 202 已受理</span>
+    <div class="sub2">decision ACCEPTED · intentQueued <b>true</b> · u5DecisionPending <b>true</b></div>
+    <button class="minibtn" style="background:#fff;color:#c03434" onclick="closeStop()">关闭</button>
+  </div>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const idx=['s-home','s-chat','s-media','s-admin'].indexOf(id);
+  document.querySelectorAll('.navbar .nav').forEach((n,k)=>n.classList.toggle('on',k===idx));
+}
+/* ---------- 登录 ---------- */
+const people=[
+  {name:'爸爸',role:'管理员',pass:'8888',valid:'永久',trust:'TRUSTED',
+   perm:{chat:1,photo:1,voice:1,motion:0,network:1,scan:1,policy:1,alarm:1}},
+  {name:'妈妈',role:'授权人员',pass:'1234',valid:'永久',trust:'KNOWN',
+   perm:{chat:1,photo:0,voice:1,motion:0,network:0,scan:1,policy:0,alarm:1}},
+];
+let currentUser=null;
+function setSession(p){
+  currentUser=p;
+  document.getElementById('sb-role').textContent=(p.role==='管理员'?'ADMIN':'MEMBER')+' · 30:00';
+  show('s-home');applyPerms();addAudit('LOGIN '+p.name,p.role,'ok');
+}
+function can(k){
+  if(!currentUser)return true;
+  if(currentUser.role==='管理员')return true;
+  return !!currentUser.perm[k];
+}
+function applyPerms(){
+  const gate=(id,ok)=>{const e=document.getElementById(id);if(e){e.disabled=!ok;e.style.opacity=ok?'':'.45'}};
+  gate('qSee',can('photo'));gate('qLive',can('photo'));
+  gate('btnPhoto',can('photo'));gate('btnLive',can('photo'));
+  document.getElementById('tglWifi').classList.toggle('dis',!can('network'));
+  document.getElementById('tglBt').classList.toggle('dis',!can('network'));
+  document.getElementById('chatBar').classList.toggle('dis',!can('chat'));
+  document.getElementById('cardScan').classList.toggle('gated',!can('scan'));
+  document.getElementById('cardPolicy').classList.toggle('gated',!can('policy'));
+  document.getElementById('cardQuiet').classList.toggle('gated',!can('policy'));
+  document.getElementById('cardAlarm').classList.toggle('gated',!can('alarm'));
+  const tabs=document.getElementById('adminTabs');
+  tabs.children[0].style.display=can('admin')?'':'none';
+  document.getElementById('scanNav').classList.toggle('dis',!can('scan'));
+  document.getElementById('scanNav2').classList.toggle('dis',!can('scan'));
+  document.getElementById('scanNav3').classList.toggle('dis',!can('scan'));
+  document.getElementById('scanNav4').classList.toggle('dis',!can('scan'));
+}
+function loginPass(){
+  const v=document.getElementById('passInput').value.trim();const err=document.getElementById('loginErr');
+  const b=document.getElementById('loginBtn');b.textContent='验证中…';b.style.opacity=.7;
+  setTimeout(()=>{b.textContent='登录';b.style.opacity=1;
+    const p=people.find(x=>x.pass===v);
+    if(p){err.innerHTML='<span class="tok ok">欢迎,'+p.name+'</span>';setTimeout(()=>setSession(p),450);}
+    else{err.innerHTML='<span class="tok bad">AUTH_REQUIRED · 密码无效</span>';}
+  },700);
+}
+function loginBio(kind){
+  const err=document.getElementById('loginErr');err.innerHTML='<span class="tok info">设备识别中… 请看镜头 / 读出数字</span>';
+  setTimeout(()=>{const p=people[1];
+    err.innerHTML='<span class="tok ok">识别成功:'+p.name+'</span>';setTimeout(()=>setSession(p),600);},1100);
+}
+function loginFinger(){
+  const err=document.getElementById('loginErr');err.innerHTML='<span class="tok info">指纹解锁本机密码…</span>';
+  setTimeout(()=>{const p=people[0];err.innerHTML='<span class="tok ok">已解锁:'+p.name+' 的密码</span>';
+    setTimeout(()=>setSession(p),550);},900);
+}
+/* ---------- 扫码登录 U5 ---------- */
+function openScan(){
+  if(!can('scan')){
+    const ov=document.getElementById('scanOv');ov.classList.add('open');
+    document.getElementById('scanState').textContent='—';
+    document.getElementById('scanInfo').innerHTML='<span class="tok bad">PERMISSION_DENIED · 无「扫码登录 U5」权限</span>';
+    return;
+  }
+  const ov=document.getElementById('scanOv');ov.classList.add('open');
+  document.getElementById('scanState').textContent='搜索中…';
+  document.getElementById('scanInfo').textContent='U5 登录页二维码 = 一次性登录令牌(AWAITING API)';
+  setTimeout(()=>{document.getElementById('scanState').textContent='已捕获令牌';
+    document.getElementById('scanInfo').innerHTML='<b>U5 UI 已登录为 '+(currentUser?currentUser.name:'—')+'</b> · 会话已配对'},1700);
+}
+function closeScan(){document.getElementById('scanOv').classList.remove('open')}
+/* ---------- 仪表 ---------- */
+let temp=24.5,hum=45,bat=82,tof=320,mx=0.4,my=-0.2,mz=312,wifiOn=true;
+function tempF(t){return Math.max(0,Math.min(100,((t+10)/50)*100))}
+function setGauge(a,n,f){
+  document.getElementById(a).style.strokeDasharray=f+' 100';
+  document.getElementById(n).style.transform='rotate('+(-84+f*1.68)+'deg)';
+}
+function render(){
+  document.getElementById('tempVal').textContent=temp.toFixed(1);
+  document.getElementById('humVal').textContent=Math.round(hum);
+  document.getElementById('batVal').textContent=Math.round(bat);
+  document.getElementById('tofVal').textContent=Math.round(tof);
+  document.getElementById('tempNow').textContent=temp.toFixed(1);
+  document.getElementById('humNow').textContent=Math.round(hum);
+  document.getElementById('tempBig').textContent=temp.toFixed(1)+'°C';
+  document.getElementById('humBig').textContent=Math.round(hum)+'%';
+  document.getElementById('batBig').textContent=Math.round(bat)+'%';
+  document.getElementById('tofBig').innerHTML=Math.round(tof)+'<small style="font-size:14px;color:#8b85a0"> mm</small>';
+  setGauge('tempArc','tempNeedle',tempF(temp));setGauge('tempArc2','tempNeedle2',tempF(temp));
+  setGauge('humArc','humNeedle',hum);setGauge('humArc2','humNeedle2',hum);
+  document.getElementById('tofDot').style.left=(100-(tof/1000)*100)+'%';
+  document.getElementById('batFill').setAttribute('width',Math.max(0,bat*0.94));
+  const fx=v=>(v>=0?'+':'')+v.toFixed(1);
+  ['mx','mx2'].forEach(i=>document.getElementById(i).textContent=fx(mx)+'°');
+  ['my','my2'].forEach(i=>document.getElementById(i).textContent=fx(my)+'°');
+  ['mz','mz2'].forEach(i=>document.getElementById(i).textContent=mz.toFixed(1)+'°');
+  document.getElementById('ax').textContent=fx(mx);document.getElementById('ay').textContent=fx(my);
+  document.getElementById('az').textContent=mz.toFixed(1);
+  document.getElementById('yawNeedle').style.transform='rotate('+mz+'deg)';
+  document.getElementById('mpuBall').style.margin=(-9+my)+'px '+mx+'px';
+  document.getElementById('mpuBall2').style.margin=(-9+my)+'px '+mx+'px';
+  const segs=document.getElementById('batseg').children;const n=Math.round(bat/10);
+  for(let i=0;i<10;i++){
+    segs[i].style.background=(i<n)?'linear-gradient(180deg,#8fd9b5,#5bbf92)':'#ece7fa';
+  }
+}
+function buildBat(){const w=document.getElementById('batseg');const n=Math.round(bat/10);
+  for(let i=0;i<10;i++){const s=document.createElement('i');
+    s.style.background=(i<n)?'linear-gradient(180deg,#8fd9b5,#5bbf92)':'#ece7fa';w.appendChild(s)}}
+buildBat();
+setInterval(()=>{
+  temp=Math.min(28.4,Math.max(21.5,temp+(Math.random()-.42)*.5));
+  hum=Math.min(70,Math.max(32,hum+(Math.random()-.5)*2.4));
+  tof=Math.min(880,Math.max(140,tof+(Math.random()-.5)*90));
+  mx=Math.max(-2,Math.min(2,mx*.7+(Math.random()-.5)*.5));
+  my=Math.max(-2,Math.min(2,my*.7+(Math.random()-.5)*.5));
+  mz=(mz+(Math.random()-.5)*2.4+360)%360;
+  render();
+},2500);
+setTimeout(render,80);
+function heatUp(){temp=Math.min(29.5,temp+0.8);render()}
+function toggleWifi(){
+  if(!can('network'))return;
+  wifiOn=!wifiOn;document.getElementById('tglWifi').classList.toggle('on',wifiOn);
+  const chip=document.getElementById('wifiChip'),cc=document.getElementById('chatConn');
+  chip.textContent=wifiOn?'已连接 · Home-Fi':'未连接';
+  chip.className='tok '+(wifiOn?'info':'bad');
+  cc.textContent=wifiOn?'ONLINE':'OFFLINE';cc.className='tok '+(wifiOn?'ok':'bad');
+  addAudit('WIFI '+(wifiOn?'ON':'OFF'),'开关已下发 · 连接状态待确认','warn');
+}
+function toggleBt(el){
+  if(!can('network'))return;
+  el.classList.toggle('on');
+  const chip=document.getElementById('btChip');
+  chip.textContent=el.classList.contains('on')?'可配对':'已关闭';
+  chip.className='tok '+(el.classList.contains('on')?'lila':'bad');
+  addAudit('BT '+(el.classList.contains('on')?'ON':'OFF'),'开关已下发 · 连接状态待确认','warn');
+}
+/* ---------- 面板 ---------- */
+function openSheet(id){
+  closeSheets();
+  document.getElementById('dimwrap').classList.add('open');
+  const s=document.getElementById(id);s.classList.add('open');
+  s.querySelectorAll('.spark polyline').forEach(p=>{p.style.strokeDashoffset=300;requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.strokeDashoffset=0))});
+}
+function closeSheets(){
+  document.getElementById('dimwrap').classList.remove('open');
+  document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));
+}
+/* ---------- 对话 ---------- */
+function addBubble(cls,html){const d=document.createElement('div');d.className='bubble '+cls;d.innerHTML=html;
+  const l=document.getElementById('chatlist');l.appendChild(d);l.scrollTop=l.scrollHeight}
+function sendChat(){
+  if(!can('chat'))return;
+  const inp=document.getElementById('chatInput');const t=inp.value.trim();if(!t)return;inp.value='';
+  addBubble('bub-me',t);
+  const tp=document.createElement('div');tp.className='bubble bub-bot typing';tp.innerHTML='<i></i><i></i><i></i>';
+  document.getElementById('chatlist').appendChild(tp);
+  setTimeout(()=>{tp.remove();
+    if(/舞|走|动|转/.test(t)){addBubble('bub-bot','这个请求被安全边界拒绝了。<div class="src" style="color:#c03434;font-weight:700">MOBILITY_NOT_INSTALLED</div>');addAudit('DANCE','MOBILITY_NOT_INSTALLED','bad')}
+    else{addBubble('bub-bot','室温 '+temp.toFixed(1)+'°C、湿度 '+Math.round(hum)+'%,一切正常。<div class="src">SOURCE ONLINE-AI · OK</div>');addAudit('TEXT_REQUEST','COMPLETED','ok')}
+  },950);
+}
+document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
+/* ---------- 实时视频 ---------- */
+const cv=document.getElementById('liveCanvas'),ctx=cv.getContext('2d');
+let liveTimer=null,frameN=0,liveSec=0,px=40,dir=1;
+function drawScene(){
+  px+=dir*7;if(px>220||px<30)dir*=-1;
+  const g=ctx.createLinearGradient(0,0,0,210);g.addColorStop(0,'#2b2540');g.addColorStop(1,'#141126');
+  ctx.fillStyle=g;ctx.fillRect(0,0,280,210);
+  ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;
+  for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(140,120);ctx.lineTo(i*70-20,210);ctx.stroke()}
+  ctx.fillStyle='#6fa8f5';ctx.beginPath();ctx.arc(px,118,13,0,7);ctx.fill();
+  ctx.fillStyle='#8b85c9';ctx.fillRect(px-9,128,18,34);
+  ctx.fillStyle='#ffb9c0';ctx.beginPath();ctx.arc(px,116,4,0,7);ctx.fill();
+  for(let i=0;i<130;i++){ctx.fillStyle='rgba(255,255,255,'+(Math.random()*.07)+')';
+    ctx.fillRect(Math.random()*280,Math.random()*210,1.6,1.6)}
+  ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='10px IBM Plex Mono';
+  ctx.fillText('CAM 01 · LIVE · '+frameN+' 帧',8,196);
+}
+function fmtSec(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function toggleLive(){
+  if(!can('photo'))return;
+  if(liveTimer){
+    clearInterval(liveTimer);liveTimer=null;
+    document.getElementById('liveTag').style.display='none';
+    document.getElementById('liveOvl').style.display='none';
+    const b=document.getElementById('btnLive');b.textContent='开始实时画面';b.style.opacity=1;
+    document.getElementById('mediaState').textContent='已解码 '+frameN+' 帧 · 调度槽已释放';
+    return;
+  }
+  const tag=document.getElementById('liveTag'),idle=document.getElementById('liveIdle'),
+        ovl=document.getElementById('liveOvl'),btn=document.getElementById('btnLive');
+  idle.style.display='none';tag.style.display='inline-block';ovl.style.display='flex';
+  btn.textContent='停止实时画面';frameN=0;liveSec=0;drawScene();
+  document.getElementById('mediaState').textContent='privacy gate: camera ENABLED · 调度槽占用中';
+  liveTimer=setInterval(()=>{
+    frameN++;liveSec++;drawScene();
+    document.getElementById('liveN').textContent=frameN;
+    document.getElementById('liveSec').textContent=fmtSec(liveSec);
+  },200);
+}
+function takePhoto(){
+  if(!can('photo'))return;
+  const st=document.getElementById('mediaState');st.textContent='PENDING · 正在拍摄…';
+  setTimeout(()=>{st.textContent='PHOTO_READY · 320×240 JPEG';addAudit('PHOTO_REQUEST','ACCEPTED','ok')},900);
+}
+function mediaGo(w){show('s-media');if(w==='live')setTimeout(toggleLive,350);else setTimeout(takePhoto,350)}
+/* ---------- 管理 ---------- */
+function genPass(){
+  return String(1000+Math.floor(Math.random()*9000));
+}
+function permChips(p){return ['chat','photo','voice','motion','network','scan','policy','alarm'].map(k=>
+  '<span class="pchip'+(p[k]?'':' off')+'">'+({chat:'对话',photo:'拍照',voice:'语音',motion:'运动',network:'网络',scan:'扫U5',policy:'策略',alarm:'闹钟'})[k]+'</span>').join('')}
+function renderMembers(){
+  const w=document.getElementById('memberList');w.innerHTML='';
+  people.filter(p=>p.role!=='管理员').forEach(m=>{
+    const d=document.createElement('div');d.className='member';d.onclick=()=>openMember(m);
+    d.innerHTML='<div class="av" style="background:#dcebff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2f6bb0" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div>'+
+      '<div style="flex:1"><div style="font-weight:800;font-size:12.5px">'+m.name+'</div><div class="dim">授权人员 · '+m.valid+' · 密码 '+m.pass+'</div><div class="permchips">'+permChips(m.perm)+'</div></div>'+
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b6b0cc" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
+    w.appendChild(d);
+  });
+}
+function openMember(m){
+  document.getElementById('pmName').textContent=m.name;
+  document.getElementById('pmRole').textContent='授权人员 · '+m.valid;
+  document.getElementById('pmPass').textContent=m.pass;
+  openSheet('sheet-member');window._delName=m.name;
+}
+function delMember(){
+  addAudit('MEMBER_DELETE '+window._delName,'密码+生物模板失效','warn');
+  const i=people.findIndex(p=>p.name===window._delName);if(i>=0)people.splice(i,1);
+  renderMembers();closeSheets();
+}
+let wizValidForever=true;
+function openWizard(){
+  document.getElementById('wstep1').style.display='block';
+  document.getElementById('wstep2').style.display='none';
+  document.getElementById('ws1').classList.add('on');document.getElementById('ws2').classList.remove('on');
+  openSheet('sheet-wizard');
+}
+function wizValid(el,forever){
+  el.parentElement.querySelectorAll('i').forEach(i=>i.classList.remove('on'));el.classList.add('on');
+  wizValidForever=forever;
+  document.getElementById('wizUntilWrap').style.display=forever?'none':'block';
+}
+function wizFinish(){
+  const pass=genPass();document.getElementById('wizPass').textContent=pass;window._wizPass=pass;
+  document.getElementById('wizValidNote').textContent=wizValidForever
+    ?'有效期:永久'
+    :'有效期:至 '+document.getElementById('wizUntil').value+'(到期自动失效)';
+  document.getElementById('ws1').classList.remove('on');document.getElementById('ws2').classList.add('on');
+  document.getElementById('wstep1').style.display='none';document.getElementById('wstep2').style.display='block';
+}
+function wizSave(){
+  const name=document.getElementById('wizName').value.trim()||'新人员';
+  people.push({name,role:'授权人员',pass:window._wizPass,
+    valid:wizValidForever?'永久':'至 '+document.getElementById('wizUntil').value,trust:'NEW',perm:{chat:1,photo:0,voice:1,motion:0,network:0,scan:1,policy:0,alarm:1}});
+  renderMembers();closeSheets();addAudit('MEMBER_ENROLL '+name,wizValidForever?'永久':'限时','ok');
+}
+function adminTab(which,el){
+  document.querySelectorAll('.seg i').forEach(i=>i.classList.remove('on'));el.classList.add('on');
+  document.getElementById('admin-members').style.display=which==='members'?'block':'none';
+  document.getElementById('admin-settings').style.display=which==='settings'?'block':'none';
+}
+/* ---------- 设置 ---------- */
+function bioEnroll(btn,what){
+  btn.textContent='采集中…';
+  setTimeout(()=>{btn.textContent=what+'已登记 ✓';addAudit('BIO_ENROLL '+what,'OK','ok')},1200);
+}
+const lvlDescs=['只在被唤醒、触摸、远程文本或安全/环境告警后开口。','情绪线索足够强时主动打招呼一次;20 秒没回应就安静。','均衡之上,可在计划时间主动问候(受静音时段与冷却约束)。'];
+function lvlPick(el,i){el.parentElement.querySelectorAll('i').forEach(x=>x.classList.remove('on'));el.classList.add('on');
+  document.getElementById('lvlDesc').textContent=lvlDescs[i]}
+let qs=1350,qe=480;
+function fmt(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function stepper(k,d){if(k==='qs'){qs=(qs+d+1440)%1440;document.getElementById('qs').textContent=fmt(qs)}else{qe=(qe+d+1440)%1440;document.getElementById('qe').textContent=fmt(qe)}}
+function addAlarm(){
+  const t=document.getElementById('alarmTime').value.trim()||'06:30';
+  const l=document.getElementById('alarmLabel').value.trim()||'提醒';
+  const d=document.createElement('div');d.className='togglerow';
+  d.innerHTML='<span><b style="font-size:12.5px">'+t+'</b> <span class="dim">'+l+'</span></span><span style="display:flex;gap:8px;align-items:center"><span class="tgl on" onclick="this.classList.toggle(\'on\')"></span><button class="minibtn red" style="padding:4px 9px" onclick="delAlarm(this)">删</button></span>';
+  document.getElementById('alarmList').prepend(d);addAudit('ALARM_SET '+t,l,'info');
+}
+function delAlarm(b){b.closest('.togglerow').remove()}
+/* ---------- 审计 + STOP ---------- */
+function addAudit(what,reason,tone){
+  const a=document.getElementById('audit');const d=document.createElement('div');d.className='arow';
+  const now=new Date();const hh=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  d.innerHTML='<span class="t">'+hh+'</span><span class="what">'+what+'</span><span class="tok '+tone+'">'+reason+'</span>';
+  a.prepend(d);
+}
+function fireStop(){
+  document.getElementById('stopOv').classList.add('open');
+  addAudit('STOP','ACCEPTED · QUEUED','ok');
+}
+function closeStop(){document.getElementById('stopOv').classList.remove('open')}
+/* 管理页:授权人员 = 只有设置·审计,无人员与权限;仅管理员可见全部 */
+const _showAdmin=show;
+show=function(id){
+  _showAdmin(id);
+  if(id==='s-admin'&&currentUser){
+    const isAdmin=currentUser.role==='管理员';
+    document.getElementById('admin-locked').style.display='none';
+    document.getElementById('adminTabs').style.display=isAdmin?'flex':'none';
+    document.getElementById('admin-members').style.display=isAdmin?'block':'none';
+    if(!isAdmin){
+      document.getElementById('admin-settings').style.display='block';
+      document.getElementById('adminChip').textContent='授权人员 · 按权限呈现';
+    }else{
+      document.getElementById('adminChip').textContent='ADMIN · 仅你';
+    }
+  }
+};
+renderMembers();
+</script>
+</body>
+</html>

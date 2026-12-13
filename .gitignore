@@ -1,0 +1,36 @@
+# Generated verification evidence and build products
+artifacts/
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+
+# Framework and test caches
+.pio/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+
+# Local hardware-in-the-loop mappings and captures
+.agentic-hil/local/
+local-hil/
+captures/
+
+# Credentials and private environment values
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# IDE-private state
+.idea/
+.vscode/*.user
+*.code-workspace
+
+# Local model-routing run state and provider output
+.codex/model-routing/
+
+# Recoverable quarantine of disposable task-local scratch output
+.codex/history/tmp-*/

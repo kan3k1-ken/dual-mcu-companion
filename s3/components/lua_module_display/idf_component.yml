@@ -1,0 +1,7 @@
+## IDF Component Manager Manifest File
+dependencies:
+  esp_painter:
+    path: ../esp_painter
+
+  display_service:
+    path: ../display_service

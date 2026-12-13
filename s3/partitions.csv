@@ -1,0 +1,13 @@
+# N16R8 16 MiB AI/update layout. The internal `model` partition is reserved
+# for ESP-SR WakeNet/MultiNet assets; local-language model artifacts remain on
+# the removable microSD path and are bounded by storage/runtime evidence.
+# Name,    Type, SubType, Offset,   Size,     Flags
+nvs,       data, nvs,     0x9000,   0x4000,
+otadata,   data, ota,     0xd000,   0x2000,
+phy_init,  data, phy,     0xf000,   0x1000,
+model,     data, spiffs,  0x10000,  0x400000,
+ota_0,     app,  ota_0,   0x410000, 0x500000,
+ota_1,     app,  ota_1,   0x910000, 0x500000,
+system,    data, fat,     0xE10000, 0xE6000,
+storage,   data, fat,     0xEF6000, 0x109000,
+nvs_keys,  data, nvs_keys, 0xFFF000, 0x1000,

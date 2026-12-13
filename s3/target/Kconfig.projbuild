@@ -1,0 +1,196 @@
+menu "Companion S3 board capability defaults"
+
+config LUA_MODULE_VISION_COLOR_DETECT
+    bool "Enable official ESP-Claw color_detect Lua module"
+    default n
+    help
+        Board integration default. The upstream lua_module_vision manifest
+        evaluates this symbol even when the camera capability is unavailable.
+        Keep the official module disabled until an ESP-DL model and camera
+        binding are explicitly admitted for this board.
+
+config LUA_MODULE_VISION_ESPDET
+    bool "Enable official ESP-Claw ESPDet Lua module"
+    default n
+    help
+        Board integration default. ESPDet remains disabled until a verified
+        ESP-DL model and camera resource are available on the S3 target.
+
+endmenu
+
+menu "Companion COTA image metadata"
+
+config COMPANION_COTA_NVS_PRESERVE
+    bool "Pre-security COTA NVS-key preservation maintenance image"
+    depends on NVS_ENCRYPTION && NVS_SEC_KEY_PROTECT_USING_HMAC
+    depends on !SECURE_FLASH_ENC_ENABLED && !COMPANION_COTA_FIRST_PROVISION
+    default n
+    help
+        Explicit maintenance build before native security commissioning. Derive
+        existing HMAC KEY0 using the read-only SDK API and install a compatible
+        nvs_keys record without erasing NVS, generating keys or writing eFuses.
+        Product services never start; key material is never logged.
+
+config COMPANION_COTA_STORAGE_WITNESS
+    bool "Read-only complete-storage maintenance witness"
+    depends on COMPANION_COTA_NVS_PRESERVE
+    default n
+    help
+        Validate an existing compatible key record without programming it.
+        Double-read and hash all non-key Flash ranges before product services.
+        Key bytes and fingerprints are never logged. No storage or eFuse writes.
+
+config COMPANION_COTA_STORAGE_SNAPSHOT
+    bool "Encrypted read-only complete-storage snapshot"
+    depends on COMPANION_COTA_STORAGE_WITNESS && COMPANION_COTA_NVS_PRESERVE
+    select MBEDTLS_HKDF_C
+    default n
+    help
+        Startup-only complete Flash recovery snapshot, encrypted with ephemeral
+        P256 ECDH/HKDF-SHA256/AES256-GCM to a single explicit public recipient.
+        No plaintext storage or key output. Product services remain parked.
+
+config COMPANION_COTA_SNAPSHOT_RECIPIENT
+    string "Snapshot P256 recipient SEC1 public point (lowercase hex)"
+    depends on COMPANION_COTA_STORAGE_SNAPSHOT
+    default ""
+    help
+        Exactly 65 bytes, uncompressed P256 SEC1 public point. Never provide
+        a private key or a product signing key. Missing/invalid points reject.
+
+config COMPANION_COTA_FIRST_PROVISION
+    bool "Dedicated COTA first-provisioning maintenance image"
+    depends on SECURE_BOOT && NVS_ENCRYPTION
+    default n
+    help
+        Explicit maintenance build only. At app_main entry, seed missing Trust,
+        EMPTY Admission and measured running-image floor records under actual
+        Secure Boot and release Flash Encryption. Existing different records
+        are never overwritten. Normal product services never start in this
+        mode. No bootloader, NVS keys, eFuse or other partition is provisioned.
+
+config COMPANION_COTA_FE_KEY_INSTALL
+    bool "Dedicated host Flash Encryption key installation maintenance"
+    depends on COMPANION_COTA_STORAGE_WITNESS && COMPANION_COTA_NVS_PRESERVE
+    depends on !COMPANION_COTA_STORAGE_SNAPSHOT && !SECURE_BOOT && !SECURE_FLASH_ENC_ENABLED
+    select MBEDTLS_HKDF_C
+    default n
+    help
+        One encrypted authenticated validate/install command from a pinned
+        protected host recipient on directly connected commissioning USB.
+        Install writes only the unused KEY1 with official XTS128 key protection.
+        Does not activate Flash Encryption or Secure Boot. Product stays parked.
+
+config COMPANION_COTA_PAIR_PROVISION
+    select MBEDTLS_HKDF_C
+    bool "Dedicated local COTA pair-credential provisioning maintenance"
+    depends on SECURE_BOOT && SECURE_SIGNED_ON_UPDATE && NVS_ENCRYPTION
+    default n
+    help
+        Enable only the one-time encrypted-NVS pair writer for an authenticated
+        local maintenance transport. Require actual Secure Boot, release Flash
+        Encryption, the exact recipient MAC and current caller authorization.
+        Resume only identical partial provisioning; never replace existing
+        differing records. Normal builds have no pair-write authority. This
+        Native USB accepts only the exact pinned host CPH1/CPC1 exchange from
+        the existing main task with current local idle/native/source gates.
+        No operation starts until a complete local CPQ1 probe arrives.
+
+config COMPANION_COTA_PAIR_GENERATION
+    hex "Fixed pair generation from protected host custody"
+    depends on COMPANION_COTA_PAIR_PROVISION
+    default 0x0
+
+config COMPANION_COTA_PAIR_HOST_PUBLIC
+    string "Pair host P256 SEC1 public point (lowercase hex)"
+    depends on COMPANION_COTA_PAIR_PROVISION
+    default ""
+
+config COMPANION_COTA_PAIR_BINDING
+    string "Pair public binding SHA256 (lowercase hex)"
+    depends on COMPANION_COTA_PAIR_PROVISION
+    default ""
+
+config COMPANION_COTA_PAIR_KEY_ID
+    string "Pair public key identifier (lowercase hex)"
+    depends on COMPANION_COTA_PAIR_PROVISION
+    default ""
+
+config COMPANION_COTA_PAIR_S3_MAC
+    string "Exact S3 factory MAC for this pair (lowercase hex)"
+    depends on COMPANION_COTA_PAIR_PROVISION
+    default ""
+
+config COMPANION_COTA_PAIR_U5_UID
+    string "Exact U5 peer UID for this pair (lowercase hex)"
+    depends on COMPANION_COTA_PAIR_PROVISION
+    default ""
+
+config COMPANION_COTA_FE_INSTALL_RECIPIENT
+    string "Installer host P256 SEC1 public point (lowercase hex)"
+    depends on COMPANION_COTA_FE_KEY_INSTALL
+    default ""
+
+config COMPANION_COTA_FE_INSTALL_BINDING
+    string "Approved device/layout/release-root custody binding SHA256"
+    depends on COMPANION_COTA_FE_KEY_INSTALL
+    default ""
+
+config COMPANION_COTA_USB_BOARD_ONLY
+    bool "USB board-only OTA qualification with U5 outputs inhibited"
+    default n
+    help
+        Explicit qualification build only. Require CHU1 schema2/mask e7 and
+        retain all non-power/motion health, signatures and deployment gates.
+        Defers absent battery/motion-base physical tests without deleting code
+        or reporting those physical facts as passed. Both boards must match.
+
+config COMPANION_COTA_REMOTE_RELAY_URL
+    string "Optional outbound HTTPS OTA relay base URL (public)"
+    default ""
+    depends on LWIP_NETIF_LOOPBACK && MBEDTLS_CERTIFICATE_BUNDLE
+    help
+        Empty disables the transport. The fixed-pair token is derived at runtime;
+        this public URL is never a credential or an administrator grant.
+
+config COMPANION_COTA_REMOTE_RELAY_NONCE
+    string "Public OTA relay instance nonce (32 lowercase hex digits)"
+    default ""
+    help
+        Domain-separates the relay token from every other paired operation.
+
+config COMPANION_COTA_IMAGE_COUNTER
+    int "COTA application image security counter"
+    range 0 2147483647
+    default 0
+    help
+        Signed application-descriptor counter checked against the protected
+        COTA journal. Zero keeps development images out of release admission.
+        This does not enable ESP-IDF eFuse anti-rollback.
+
+endmenu
+
+menu "Official ESP-Claw app_config defaults"
+
+config APP_WIFI_SSID
+    string "Default Wi-Fi SSID"
+    default ""
+    help
+        Official app_config field default. Companion Wi-Fi ownership remains
+        outside ESP-Claw, so this value stays empty.
+
+config APP_WIFI_PASSWORD
+    string "Default Wi-Fi password"
+    default ""
+    help
+        Official app_config field default. Companion Wi-Fi ownership remains
+        outside ESP-Claw, so this value stays empty.
+
+config APP_SEARCH_HTTP_ALLOWLIST
+    string "Default ESP-Claw search HTTP allowlist"
+    default "api.search.brave.com,api.tavily.com"
+    help
+        Restrict the official web-search HTTP client to its two supported
+        providers. This board adapter does not accept an arbitrary allowlist.
+
+endmenu

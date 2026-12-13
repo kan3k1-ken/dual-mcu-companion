@@ -1,0 +1,16 @@
+{
+  "board": {
+    "id": "telesky_esp32_s3_coreboard_v1_4",
+    "revision": "V1.4",
+    "module": "ESP32-S3-WROOM-1-N16R8",
+    "source": "docs/hardware/board-material-index/ESP32-S3-MATERIAL-INDEX.md"
+  },
+  "reserved_gpio": ["GPIO0", "GPIO19", "GPIO20", "GPIO43", "GPIO44", "OPI_FLASH_PSRAM"],
+  "interfaces": [
+    {"id": "u5_link", "purpose": "high-level U5/S3 protocol; locked pending continuity/baud HIL", "gpio": {"tx": 17, "rx": 18}, "release_status": "verification-only"},
+    {"id": "camera", "purpose": "physical-gated OV2640 DVP camera; locked pending module-pin, supply, privacy and frame-capture HIL; GPIO48 requires RGB bridge open", "gpio": {"siod": 3, "sioc": 8, "pwdn": 9, "reset": 41, "xclk": 14, "pclk": 15, "vsync": 16, "href": 21, "d0": 1, "d1": 2, "d2": 42, "d3": 47, "d4": 48, "d5": 38, "d6": 39, "d7": 40}, "release_status": "verification-only"},
+    {"id": "i2s_microphone", "purpose": "physical-gated INMP441 input", "gpio": {"bclk": 4, "ws": 5, "din": 6}, "slot_select": {"pin": "L/R", "level": "GND", "slot": "left", "evidence_class": "user-confirmed-wiring", "confirmed_on": "2026-08-29"}, "release_status": "verification-only"},
+    {"id": "i2s_amplifier", "purpose": "physical-gated MAX98357A output", "gpio": {"bclk": 4, "ws": 5, "dout": 7}, "release_status": "verification-only"},
+    {"id": "microsd", "purpose": "external storage; SPI2 3.3V only", "gpio": {"cs": 10, "mosi": 11, "miso": 12, "sck": 13}, "release_status": "verification-only"}
+  ]
+}

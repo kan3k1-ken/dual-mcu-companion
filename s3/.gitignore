@@ -1,0 +1,15 @@
+# S3 generated/build output
+.pio/
+build/
+cmake-build-*/
+artifacts/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+
+# Local hardware captures and private state
+.agentic-hil/local/
+local-hil/
+captures/
+.codex/model-routing/
+

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://embeddeddev.local/contracts/ai-provider.schema.json",
+  "title": "Companion AI provider result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "providerKind", "availability", "modelId", "output", "resource"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "providerKind": {"type": "string", "enum": ["local-model", "asr", "tts", "remote"]},
+    "availability": {"type": "string", "enum": ["offline", "degraded", "online"]},
+    "modelId": {"type": "string", "minLength": 1, "maxLength": 96},
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"type": "string", "enum": ["text", "audio", "vision_event", "declared_intent", "error"]},
+        "textBytes": {"type": "integer", "minimum": 0, "maximum": 2048},
+        "intentName": {"type": "string", "maxLength": 48},
+        "errorCode": {"type": "string", "maxLength": 48}
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["highLoadExclusive", "captureUsed", "deadlineMs"],
+      "properties": {
+        "highLoadExclusive": {"const": true},
+        "captureUsed": {"type": "boolean"},
+        "deadlineMs": {"type": "integer", "minimum": 1, "maximum": 4294967295}
+      }
+    }
+  },
+  "x-safety": {
+    "emitsOnlyDeclaredIntent": true,
+    "performsU5Arbitration": false,
+    "rawActuatorOutput": "rejected"
+  },
+  "x-privacy": {
+    "captureNeedsApproval": true,
+    "persistentMemoryNeedsExplicitScope": true,
+    "rawMediaRetention": "disabled-by-default"
+  },
+  "x-fallback": {
+    "offlineRemote": "reject-with-offline",
+    "offlineCapture": "reject",
+    "localNonCapture": "bounded-local-only"
+  },
+  "x-providerSelection": {
+    "modelIdIsNotProductIdentity": true,
+    "selectionOwner": "adapter-and-resource-policy",
+    "modelRoutingSource": ".codex/model-routing.json"
+  },
+  "x-resourceMapping": {
+    "owner": "s3/app/service_coordinator.c",
+    "oneHighLoadReservation": true,
+    "conversation": {
+      "localExecutionProviders": ["asr", "tts"],
+      "remoteExecutionProviders": ["remote"]
+    },
+    "vision": {
+      "execution": "local",
+      "provider": "local-model",
+      "output": "vision_event",
+      "capture": "required-and-approved"
+    },
+    "localModel": {
+      "execution": "local",
+      "provider": "local-model",
+      "capture": "rejected"
+    },
+    "remoteObservation": {
+      "execution": "remote",
+      "provider": "remote",
+      "output": "vision_event",
+      "capture": "required-and-approved"
+    }
+  }
+}

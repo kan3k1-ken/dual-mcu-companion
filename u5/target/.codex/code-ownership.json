@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "decisionFile": ".codex/generated-change-decision.json",
+  "zones": [
+    { "id": "configuration-source", "paths": ["configuration/", "target.ioc", "TouchGFX/config/"] },
+    { "id": "generated", "paths": ["generated/", "Core/", "Drivers/", "Middlewares/", "TouchGFX/generated/"] },
+    { "id": "project-code", "paths": ["App/", "include/", "tests/"] },
+    { "id": "ai-managed", "paths": [".codex/"] }
+  ]
+}

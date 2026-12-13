@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Companion Console — Round 3 · 模块化仪表盘</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efe9e2;color:#4a4458;font-family:Nunito,system-ui,sans-serif;padding:30px 18px 70px}
+h1{font-family:"Baloo 2";font-size:24px;font-weight:800}
+.sub{font-size:13px;color:#7a7490;margin:4px 0 0}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start;margin-top:22px}
+figure{display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:11.5px;color:#7a7490;max-width:330px;line-height:1.55}
+.phone{width:322px;height:660px;border-radius:32px;overflow:hidden;position:relative;
+  display:flex;flex-direction:column;flex-shrink:0}
+.statusbar{display:flex;justify-content:space-between;padding:12px 20px 2px;font:10.5px "IBM Plex Mono"}
+.app{flex:1;display:flex;flex-direction:column;padding:10px 14px 0;gap:9px;overflow:hidden}
+.navbar{display:flex;align-items:center;justify-content:space-around;margin-top:auto}
+.nav{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;width:50px}
+.tok{font:9.5px "IBM Plex Mono";padding:3px 8px;border-radius:999px;font-weight:600;display:inline-block}
+.k{font-size:10.5px;font-weight:700;color:#8b85a0}
+.v{font-family:"IBM Plex Mono";font-size:11px;font-weight:600}
+.cardfade{animation:fade .55s cubic-bezier(.2,.7,.3,1.2) backwards}
+.cardfade:nth-child(2){animation-delay:.06s}.cardfade:nth-child(3){animation-delay:.12s}
+.cardfade:nth-child(4){animation-delay:.18s}.cardfade:nth-child(5){animation-delay:.24s}
+@keyframes fade{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* clay tokens */
+.clay .phone{background:linear-gradient(170deg,#fdf3ea 0%,#f0ecff 58%,#e8f4ff 100%);color:#4a4458}
+.clay .statusbar{color:#8b85a0}
+.clay .card{background:#fff;border-radius:20px;padding:12px;
+  box-shadow:inset 3px 3px 6px rgba(255,255,255,.95),inset -4px -4px 9px rgba(154,138,214,.13),0 10px 22px rgba(154,138,214,.2)}
+.clay .tok.ok{background:#d9f5e6;color:#2e7d5b}
+.clay .tok.bad{background:#ffdddd;color:#c03434}
+.clay .tok.info{background:#dcebff;color:#2f6bb0}
+.clay .tok.lila{background:#e6e0ff;color:#6b5bb8}
+.clay .navbar{background:rgba(255,255,255,.78);backdrop-filter:blur(10px);border-radius:22px 22px 0 0;
+  box-shadow:0 -8px 22px rgba(154,138,214,.18);padding:8px 10px 13px}
+.clay .nav{color:#a49dba;font-weight:700}
+.clay .nav.on{color:#6b5bb8}
+.clay .stopnav{width:62px;min-height:46px;border:none;border-radius:16px;color:#fff;cursor:pointer;
+  font-family:"Baloo 2";font-weight:800;font-size:12.5px;letter-spacing:1px;
+  background:linear-gradient(160deg,#ff8f8f,#f0574f);box-shadow:0 9px 20px rgba(240,87,79,.45),inset 2px 2px 5px rgba(255,255,255,.5)}
+.clay .hd{display:flex;justify-content:space-between;align-items:center}
+.clay .hd b{font-family:"Baloo 2";font-size:18px;font-weight:800}
+
+/* 简约脸 */
+.clay .facecard{border-radius:22px;padding:10px;display:flex;align-items:center;gap:12px;
+  background:linear-gradient(165deg,#ffffff,#f2edff);
+  box-shadow:inset 4px 4px 8px rgba(255,255,255,.95),inset -4px -5px 10px rgba(154,138,214,.15),0 12px 24px rgba(154,138,214,.24)}
+.clay .facecard .txt{flex:1}
+.clay .quote{font-family:"Baloo 2";font-weight:700;font-size:12.5px;color:#6b5bb8;margin-top:4px}
+.clay .eye{transform-origin:center;animation:blink 5.2s infinite}
+.clay .eye.l{animation-delay:.06s}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+
+/* 模块网格 */
+.clay .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.clay .widget{border-radius:20px;padding:10px 11px 11px;background:#fff;cursor:pointer;position:relative;
+  box-shadow:inset 3px 3px 6px rgba(255,255,255,.95),inset -4px -4px 9px rgba(154,138,214,.13),0 10px 22px rgba(154,138,214,.2);
+  transition:transform .14s}
+.clay .widget:active{transform:scale(.95)}
+.clay .widget .head{display:flex;justify-content:space-between;align-items:center}
+.clay .widget .head .k{font-size:10.5px;font-weight:800;color:#8b85a0}
+.clay .widget .head .open{font:10px "IBM Plex Mono";color:#c6c0dd}
+.clay .widget .val{font-family:"Baloo 2";font-weight:800;font-size:17px;letter-spacing:-.2px;margin-top:2px}
+.clay .widget .val small{font-size:10px;font-weight:600;color:#8b85a0;letter-spacing:0}
+.clay .wide{grid-column:1/3}
+.clay .quick{display:flex;gap:8px}
+.clay .quick .act{flex:1;border:none;border-radius:16px;padding:11px 0 10px;text-align:center;cursor:pointer;
+  font-family:"Baloo 2";font-weight:700;font-size:12px;color:#fff;transition:transform .12s;
+  box-shadow:0 7px 16px rgba(111,168,245,.35),inset 2px 2px 5px rgba(255,255,255,.5)}
+.clay .quick .act:active{transform:scale(.93)}
+.clay .a1{background:linear-gradient(160deg,#9ecbff,#6fa8f5)}
+.clay .a2{background:linear-gradient(160deg,#b7a4f5,#9a82ea)}
+.clay .a3{background:linear-gradient(160deg,#8fe0b8,#5ec497)}
+
+/* 温度/湿度 仪表盘动效 */
+.needle{transform-box:view-box;transform-origin:50px 52px}
+.w1 .needle{animation:sweep 1.4s cubic-bezier(.3,1.4,.4,1) .3s backwards}
+@keyframes sweep{from{transform:rotate(-84deg)}to{transform:rotate(33deg)}}
+.arcfill{stroke-dasharray:0 100;animation:fill 1.4s cubic-bezier(.3,1,.4,1) .3s forwards}
+.w1 .arcfill{stroke-dasharray:69 100}
+@keyframes fill{from{stroke-dasharray:0 100}to{stroke-dasharray:69 100}}
+.w2 .needle{animation:sweep2 1.4s cubic-bezier(.3,1.4,.4,1) .45s backwards}
+@keyframes sweep2{from{transform:rotate(-84deg)}to{transform:rotate(-9deg)}}
+.w2 .arcfill{stroke-dasharray:45 100;animation-name:fill2}
+@keyframes fill2{from{stroke-dasharray:0 100}to{stroke-dasharray:45 100}}
+
+/* 电量分段 */
+.batseg{display:flex;gap:2.5px;align-items:flex-end}
+.batseg i{width:8px;border-radius:3px;background:#ece7fa}
+.batseg i.f{background:linear-gradient(180deg,#8fd9b5,#5bbf92);animation:grow .5s ease-out backwards}
+.batseg i:nth-child(1){animation-delay:.15s}.batseg i:nth-child(2){animation-delay:.2s}
+.batseg i:nth-child(3){animation-delay:.25s}.batseg i:nth-child(4){animation-delay:.3s}
+.batseg i:nth-child(5){animation-delay:.35s}.batseg i:nth-child(6){animation-delay:.4s}
+.batseg i:nth-child(7){animation-delay:.45s}.batseg i:nth-child(8){animation-delay:.5s}
+.batseg i:nth-child(9){animation-delay:.55s}.batseg i:nth-child(10){animation-delay:.6s}
+@keyframes grow{from{transform:scaleY(.2);opacity:.4}to{transform:scaleY(1);opacity:1}}
+
+/* ToF 接近条 */
+.tof{position:relative;height:14px;border-radius:99px;background:#ece7fa;overflow:visible;margin-top:8px}
+.tof .zone{position:absolute;top:0;bottom:0;width:33.3%;opacity:.5}
+.tof .z1{left:0;border-radius:99px 0 0 99px;background:#ffd9cf}
+.tof .z2{left:33.3%;background:#fff3d6}
+.tof .z3{left:66.6%;width:33.4%;border-radius:0 99px 99px 0;background:#d9f5e6}
+.tof .dot{position:absolute;top:50%;left:34%;width:18px;height:18px;margin-top:-9px;border-radius:50%;
+  background:linear-gradient(160deg,#ff9d8f,#f0574f);box-shadow:0 4px 10px rgba(240,87,79,.4),inset 2px 2px 4px rgba(255,255,255,.6);
+  animation:approach 1.6s cubic-bezier(.3,1.2,.4,1) .4s backwards, nudge 2.4s ease-in-out 2.1s infinite}
+@keyframes approach{from{left:92%}to{left:34%}}
+@keyframes nudge{50%{transform:translateX(-3px)}}
+.tofscale{display:flex;justify-content:space-between;font:8.5px "IBM Plex Mono";color:#b6b0cc;margin-top:4px}
+
+/* MPU 水平仪 */
+.lvl{position:relative;width:64px;height:64px;border-radius:50%;background:#f2edff;
+  box-shadow:inset 3px 3px 6px rgba(154,138,214,.25),inset -3px -3px 6px rgba(255,255,255,.9);margin-top:6px}
+.lvl::before,.lvl::after{content:"";position:absolute;background:#d9d2f2;border-radius:99px}
+.lvl::before{left:50%;top:8px;bottom:8px;width:1.5px;margin-left:-.75px}
+.lvl::after{top:50%;left:8px;right:8px;height:1.5px;margin-top:-.75px}
+.lvl .ball{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,#b7e8cd,#5bbf92);box-shadow:0 4px 9px rgba(91,191,146,.5),inset 2px 2px 4px rgba(255,255,255,.7);
+  animation:settle 1.5s cubic-bezier(.3,1.5,.4,1) .4s backwards, sway 3s ease-in-out 2s infinite}
+@keyframes settle{from{transform:translate(14px,10px)}to{transform:translate(0,0)}}
+@keyframes sway{25%{transform:translate(1.5px,-1px)}75%{transform:translate(-1.5px,1px)}}
+
+/* 详情页 */
+.sheet-dim{position:absolute;inset:0;background:rgba(74,68,88,.45);backdrop-filter:blur(2px)}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-radius:26px 26px 0 0;background:linear-gradient(170deg,#ffffff,#f4f0ff);
+  box-shadow:0 -14px 34px rgba(74,68,88,.35);padding:14px 16px 18px;animation:up .5s cubic-bezier(.2,.9,.3,1.1) backwards}
+@keyframes up{from{transform:translateY(70%)}to{transform:none}}
+.sheet .grab{width:44px;height:5px;border-radius:99px;background:#d9d2f2;margin:0 auto 10px}
+.sheet .shd{display:flex;justify-content:space-between;align-items:center}
+.sheet .shd b{font-family:"Baloo 2";font-size:15px}
+.sheet .big{display:flex;justify-content:center;padding:2px 0 0}
+.spark polyline{fill:none;stroke:#6fa8f5;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:240;stroke-dashoffset:240;animation:draw 1.6s ease-out .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.sheet .mm{display:flex;justify-content:space-between;margin-top:6px}
+.sheet .mm .v{font-family:"Baloo 2";font-weight:800;font-size:13px}
+
+/* 深色 */
+.clay.dark .phone{background:linear-gradient(170deg,#2b2540,#1c1930 60%,#182030);color:#cfc9e6}
+.clay.dark .card,.clay.dark .widget,.clay.dark .facecard{background:#322c4a;
+  box-shadow:inset 3px 3px 7px rgba(255,255,255,.05),inset -4px -4px 9px rgba(0,0,0,.4),0 10px 22px rgba(0,0,0,.4)}
+.clay.dark .k{color:#8f89ad}.clay.dark .v{color:#dcd6f2}
+.clay.dark .quote{color:#b7a4f5}
+.clay.dark .navbar{background:rgba(38,33,58,.9);box-shadow:0 -8px 22px rgba(0,0,0,.4)}
+.clay.dark .nav{color:#7d7699}.clay.dark .nav.on{color:#b7a4f5}
+.clay.dark .widget .val{color:#efeaff}
+.clay.dark .widget .head .open{color:#5f5880}
+.clay.dark .batseg i{background:#3d3757}.clay.dark .batseg i.f{background:linear-gradient(180deg,#8fd9b5,#4ba87e)}
+.clay.dark .tof{background:#3d3757}
+.clay.dark .lvl{background:#3a3355;box-shadow:inset 3px 3px 7px rgba(0,0,0,.5),inset -3px -3px 6px rgba(255,255,255,.06)}
+.clay.dark .lvl::before,.clay.dark .lvl::after{background:#4a4270}
+.clay.dark .sheet{background:linear-gradient(170deg,#3a3355,#2b2540)}
+.clay.dark .sheet .grab{background:#4a4270}
+.clay.dark .tok.lila{background:#413a63;color:#b7a4f5}
+.clay.dark .tok.ok{background:#274438;color:#8fe0b8}
+</style>
+</head>
+<body>
+<h1>Companion Console · Round 3 —— 模块化仪表盘</h1>
+<p class="sub">脸做减法;温度/湿度=弧形仪表盘(指针会摆),电量=分段充能,ToF=接近条(目标球滑入),MPU6050=水平仪(气泡归中);每个模块可点开详情,数值变化时全部弹性动画。</p>
+
+<div class="row">
+<!-- 1 浅色首页 -->
+<figure>
+<div class="phone clay"><div class="statusbar"><span>09:41</span><span>ADMIN · 28:14</span></div>
+  <div class="app">
+    <div class="hd cardfade"><b>阿伴</b><span class="tok ok">SAFE_IDLE</span></div>
+    <div class="facecard cardfade">
+      <svg width="96" height="66" viewBox="0 0 96 66">
+        <rect x="2" y="2" width="92" height="62" rx="20" fill="#f7f4ff"/>
+        <rect x="2" y="2" width="92" height="62" rx="20" fill="none" stroke="#e6e0ff" stroke-width="2.5"/>
+        <rect x="26" y="20" width="9" height="17" rx="4.5" fill="#4a4458" class="eye l"/>
+        <rect x="61" y="20" width="9" height="17" rx="4.5" fill="#4a4458" class="eye"/>
+        <path d="M38 44 q10 8 20 0" fill="none" stroke="#4a4458" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div class="txt">
+        <span class="tok info">KNOWN · 3 天未见</span>
+        <div class="quote">"我在等你回家。"</div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="widget w1 cardfade"><div class="head"><span class="k">温度</span><span class="open">↗</span></div>
+        <svg width="100" height="58" viewBox="0 0 100 58">
+          <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#ece7fa" stroke-width="8" stroke-linecap="round"/>
+          <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#f0a35e" stroke-width="8" stroke-linecap="round" pathLength="100" class="arcfill"/>
+          <g class="needle"><line x1="50" y1="52" x2="50" y2="24" stroke="#4a4458" stroke-width="3" stroke-linecap="round"/></g>
+          <circle cx="50" cy="52" r="4.5" fill="#4a4458"/>
+        </svg>
+        <div class="val">24.5<small>°C · 舒适</small></div>
+      </div>
+      <div class="widget w2 cardfade"><div class="head"><span class="k">湿度</span><span class="open">↗</span></div>
+        <svg width="100" height="58" viewBox="0 0 100 58">
+          <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#ece7fa" stroke-width="8" stroke-linecap="round"/>
+          <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#5ec497" stroke-width="8" stroke-linecap="round" pathLength="100" class="arcfill"/>
+          <g class="needle"><line x1="50" y1="52" x2="50" y2="24" stroke="#4a4458" stroke-width="3" stroke-linecap="round"/></g>
+          <circle cx="50" cy="52" r="4.5" fill="#4a4458"/>
+        </svg>
+        <div class="val">45<small>% · 舒适</small></div>
+      </div>
+      <div class="widget cardfade"><div class="head"><span class="k">电量</span><span class="open">↗</span></div>
+        <div class="batseg" style="height:26px;margin-top:4px">
+          <i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i>
+        </div>
+        <div class="val">82<small>% · 未充电</small></div>
+      </div>
+      <div class="widget cardfade"><div class="head"><span class="k">ToF 距离</span><span class="open">↗</span></div>
+        <div class="tof"><i class="zone z1"></i><i class="zone z2"></i><i class="zone z3"></i><i class="dot"></i></div>
+        <div class="tofscale"><span>近</span><span>中</span><span>远</span></div>
+        <div class="val">320<small>mm · 注意</small></div>
+      </div>
+      <div class="widget wide cardfade"><div class="head"><span class="k">MPU6050 姿态</span><span class="open">↗</span></div>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:2px">
+          <div class="lvl"><i class="ball"></i></div>
+          <div style="flex:1">
+            <div class="val" style="font-size:15px">STABLE <small>· 静止</small></div>
+            <div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap">
+              <span class="tok lila">X 0.4°</span><span class="tok lila">Y -0.2°</span><span class="tok ok">当前可信</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="quick cardfade"><button class="act a1">看一眼</button><button class="act a2">实况 6s</button><button class="act a3">说句话</button></div>
+    <div class="navbar"><div class="nav on">首页</div><div class="nav">对话</div><button class="stopnav">STOP</button><div class="nav">媒体</div><div class="nav">管理</div></div>
+  </div>
+</div>
+<figcaption>① 首页:五个图形化模块(弧形仪表×2 / 分段电量 / 接近条 / 水平仪),全部带载入动画;右上 ↗ = 可点开;脸已简化(无天线无腮红,几何眼+短弧嘴)。</figcaption>
+</figure>
+
+<!-- 2 详情页 -->
+<figure>
+<div class="phone clay"><div class="statusbar"><span>09:41</span><span>ADMIN · 28:14</span></div>
+  <div class="app" style="filter:saturate(.9)">
+    <div class="hd"><b>阿伴</b><span class="tok ok">SAFE_IDLE</span></div>
+    <div class="facecard">
+      <svg width="96" height="66" viewBox="0 0 96 66" style="opacity:.9">
+        <rect x="2" y="2" width="92" height="62" rx="20" fill="#f7f4ff"/>
+        <rect x="26" y="20" width="9" height="17" rx="4.5" fill="#4a4458"/><rect x="61" y="20" width="9" height="17" rx="4.5" fill="#4a4458"/>
+        <path d="M38 44 q10 8 20 0" fill="none" stroke="#4a4458" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div class="txt"><span class="tok info">KNOWN · 3 天未见</span><div class="quote">"我在等你回家。"</div></div>
+    </div>
+  </div>
+  <div class="sheet-dim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="shd"><b>温度 · 详情</b><span class="tok ok">CURRENT · 12s</span></div>
+    <div class="big">
+      <svg width="180" height="104" viewBox="0 0 100 58">
+        <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#ece7fa" stroke-width="10" stroke-linecap="round"/>
+        <path d="M33.4 52 A16.6 16.6 0 0 1 66.6 52" fill="none" stroke="#c9f2dd" stroke-width="10" stroke-linecap="round" opacity=".9"/>
+        <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#f0a35e" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="69 100"/>
+        <g class="needle" style="transform:rotate(33deg)"><line x1="50" y1="52" x2="50" y2="22" stroke="#4a4458" stroke-width="3.2" stroke-linecap="round"/></g>
+        <circle cx="50" cy="52" r="5" fill="#4a4458"/>
+        <text x="12" y="57" font-size="5.5" fill="#b6b0cc" font-family="IBM Plex Mono">-10</text>
+        <text x="80" y="57" font-size="5.5" fill="#b6b0cc" font-family="IBM Plex Mono">40</text>
+      </svg>
+    </div>
+    <div style="display:flex;justify-content:center;gap:7px;margin-top:2px">
+      <span class="tok lila">舒适带 18–28°C(绿弧)</span><span class="tok ok">24.5°C</span>
+    </div>
+    <div class="card" style="margin-top:10px;padding:11px 12px;border-radius:18px">
+      <div class="k" style="margin-bottom:4px">近 1 小时趋势</div>
+      <svg class="spark" width="100%" height="44" viewBox="0 0 260 44" preserveAspectRatio="none">
+        <polyline points="0,30 26,32 52,28 78,34 104,26 130,29 156,20 182,24 208,14 234,18 260,12"/>
+      </svg>
+      <div class="mm">
+        <span class="dim">最低 <span class="v" style="color:#2f6bb0">21.2°C</span></span>
+        <span class="dim">现在 <span class="v" style="color:#b0621f">24.5°C</span></span>
+        <span class="dim">最高 <span class="v" style="color:#c03434">26.1°C</span></span>
+      </div>
+    </div>
+    <div class="dim" style="font-size:10.5px;margin-top:9px;opacity:.75">超过舒适带持续 10 分钟,阿伴会提醒一次(2 小时冷却)—— 逻辑在设备侧。</div>
+  </div>
+</div>
+<figcaption>② 点开"温度"模块:大号仪表盘 + 舒适带标记 + 趋势曲线(描线动画)+ 最值 + 新鲜度;阈值提醒逻辑仍在设备,App 只如实展示。其余四个模块各自有同构详情页。</figcaption>
+</figure>
+
+<!-- 3 深色 -->
+<figure>
+<div class="phone clay dark"><div class="statusbar"><span>21:07</span><span>ADMIN · 09:41</span></div>
+  <div class="app">
+    <div class="hd cardfade"><b>阿伴</b><span class="tok ok">SAFE_IDLE</span></div>
+    <div class="facecard cardfade">
+      <svg width="96" height="66" viewBox="0 0 96 66">
+        <rect x="2" y="2" width="92" height="62" rx="20" fill="#3a3355"/>
+        <rect x="2" y="2" width="92" height="62" rx="20" fill="none" stroke="#4a4270" stroke-width="2.5"/>
+        <rect x="26" y="20" width="9" height="17" rx="4.5" fill="#cfe4ff" class="eye l"/>
+        <rect x="61" y="20" width="9" height="17" rx="4.5" fill="#cfe4ff" class="eye"/>
+        <path d="M38 44 q10 8 20 0" fill="none" stroke="#cfe4ff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div class="txt"><span class="tok info">KNOWN · 3 天未见</span><div class="quote">"晚安,我看着呢。"</div></div>
+    </div>
+    <div class="grid">
+      <div class="widget w1 cardfade"><div class="head"><span class="k">温度</span><span class="open">↗</span></div>
+        <svg width="100" height="58" viewBox="0 0 100 58">
+          <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#3d3757" stroke-width="8" stroke-linecap="round"/>
+          <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#f0a35e" stroke-width="8" stroke-linecap="round" pathLength="100" class="arcfill"/>
+          <g class="needle"><line x1="50" y1="52" x2="50" y2="24" stroke="#dcd6f2" stroke-width="3" stroke-linecap="round"/></g>
+          <circle cx="50" cy="52" r="4.5" fill="#dcd6f2"/>
+        </svg>
+        <div class="val">24.5<small>°C</small></div>
+      </div>
+      <div class="widget w2 cardfade"><div class="head"><span class="k">湿度</span><span class="open">↗</span></div>
+        <svg width="100" height="58" viewBox="0 0 100 58">
+          <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#3d3757" stroke-width="8" stroke-linecap="round"/>
+          <path d="M15 52 A35 35 0 0 1 85 52" fill="none" stroke="#5ec497" stroke-width="8" stroke-linecap="round" pathLength="100" class="arcfill"/>
+          <g class="needle"><line x1="50" y1="52" x2="50" y2="24" stroke="#dcd6f2" stroke-width="3" stroke-linecap="round"/></g>
+          <circle cx="50" cy="52" r="4.5" fill="#dcd6f2"/>
+        </svg>
+        <div class="val">45<small>%</small></div>
+      </div>
+      <div class="widget cardfade"><div class="head"><span class="k">电量</span><span class="open">↗</span></div>
+        <div class="batseg" style="height:26px;margin-top:4px">
+          <i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i class="f" style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i>
+        </div>
+        <div class="val">82<small>%</small></div>
+      </div>
+      <div class="widget cardfade"><div class="head"><span class="k">ToF 距离</span><span class="open">↗</span></div>
+        <div class="tof"><i class="zone z1"></i><i class="zone z2"></i><i class="zone z3"></i><i class="dot"></i></div>
+        <div class="tofscale"><span>近</span><span>中</span><span>远</span></div>
+        <div class="val">320<small>mm</small></div>
+      </div>
+      <div class="widget wide cardfade"><div class="head"><span class="k">MPU6050 姿态</span><span class="open">↗</span></div>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:2px">
+          <div class="lvl"><i class="ball"></i></div>
+          <div style="flex:1"><div class="val" style="font-size:15px">STABLE</div>
+            <div style="display:flex;gap:6px;margin-top:5px"><span class="tok lila">X 0.4°</span><span class="tok lila">Y -0.2°</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="quick cardfade"><button class="act a1">看一眼</button><button class="act a2">实况 6s</button><button class="act a3">说句话</button></div>
+    <div class="navbar"><div class="nav on">首页</div><div class="nav">对话</div><button class="stopnav">STOP</button><div class="nav">媒体</div><div class="nav">管理</div></div>
+  </div>
+</div>
+<figcaption>③ 深色(跟随系统):同一套模块化仪表,黏土阴影换暗紫调,弧线/分段/气泡发光感保留。</figcaption>
+</figure>
+</div>
+</body>
+</html>

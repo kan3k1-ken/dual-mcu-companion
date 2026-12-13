@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.20)
+project(companion_s3_host_crypto C)
+
+if(NOT EXISTS "${MBEDTLS_SOURCE}/CMakeLists.txt")
+    message(FATAL_ERROR "Use the installed ESP-IDF mbedTLS source")
+endif()
+set(ENABLE_PROGRAMS OFF CACHE BOOL "" FORCE)
+set(ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+set(USE_SHARED_MBEDTLS_LIBRARY OFF CACHE BOOL "" FORCE)
+set(USE_STATIC_MBEDTLS_LIBRARY ON CACHE BOOL "" FORCE)
+add_subdirectory("${MBEDTLS_SOURCE}" mbedtls-build)

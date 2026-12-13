@@ -1,0 +1,7 @@
+# Immutable ESP-IDF registry packages: preserve CHECKSUMS.json byte identity.
+# Disable Windows checkout newline conversion for retained original packages.
+# Upstream whitespace findings: s3-cota-dependency-pin-20260912 review evidence.
+managed_components/espressif__dl_fft/** -text
+managed_components/espressif__esp-dl/** -text -whitespace
+managed_components/espressif__human_face_detect/** -text -whitespace
+managed_components/espressif__human_face_recognition/** -text -whitespace

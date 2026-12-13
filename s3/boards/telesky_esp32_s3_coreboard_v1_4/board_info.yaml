@@ -1,0 +1,5 @@
+board: telesky_esp32_s3_coreboard_v1_4
+chip: esp32s3
+version: 1.0.0
+description: "Telesky ESP32-S3 Core Board V1.4 (headless ESP-Claw target)"
+manufacturer: "Telesky"

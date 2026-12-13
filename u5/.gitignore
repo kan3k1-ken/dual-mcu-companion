@@ -1,0 +1,20 @@
+# U5 generated/build output
+target/build-*/
+target/artifacts/
+target/*.elf
+target/*.hex
+target/*.bin
+build/
+cmake-build-*/
+artifacts/
+.pio/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+
+# Local hardware captures and private state
+.agentic-hil/local/
+local-hil/
+captures/
+.codex/model-routing/
+

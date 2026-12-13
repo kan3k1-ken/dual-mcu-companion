@@ -1,0 +1,2 @@
+# Preserve pinned vendor bytes through Windows Git checkouts.
+vendor/* -text

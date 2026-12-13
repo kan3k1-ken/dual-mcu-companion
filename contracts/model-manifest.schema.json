@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://embeddeddev.local/contracts/model-manifest.schema.json",
+  "title": "Companion S3 immutable local model manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["model_id", "provider", "version", "license", "source_commit", "artifact_path", "artifact_sha256", "format", "target", "flash_bytes", "psram_peak_bytes", "heap_peak_bytes", "load_strategy", "max_context", "max_output_tokens", "language_set", "status"],
+  "properties": {
+    "model_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$"},
+    "provider": {"enum": ["text-local", "perception-local", "voice-local"]},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "license": {"type": "string", "minLength": 1, "maxLength": 64},
+    "source_commit": {"type": "string", "pattern": "^[0-9a-f]{7,64}$"},
+    "artifact_path": {"type": "string", "pattern": "^/models/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$", "not": {"pattern": "\\.\\.|//|(^|/)\\.(/|$)"}},
+    "artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "tokenizer_path": {"type": "string", "pattern": "^/tokenizers/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$", "not": {"pattern": "\\.\\.|//|(^|/)\\.(/|$)"}},
+    "tokenizer_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "format": {"type": "string", "enum": ["gguf-q4_0", "gguf-q4_k_m", "ggml-q4_0", "q4_0", "esp-dl", "esp-sr"]},
+    "target": {"const": "esp32s3-n16r8"},
+    "flash_bytes": {"type": "integer", "minimum": 0},
+    "psram_peak_bytes": {"type": "integer", "minimum": 0, "maximum": 8388608},
+    "heap_peak_bytes": {"type": "integer", "minimum": 0, "maximum": 2097152},
+    "load_strategy": {"enum": ["stream", "paged", "resident"]},
+    "max_context": {"type": "integer", "minimum": 1, "maximum": 2048},
+    "max_output_tokens": {"type": "integer", "minimum": 1, "maximum": 256},
+    "language_set": {"type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": {"enum": ["zh-CN", "en-US", "zh", "en"]}},
+    "status": {"enum": ["candidate", "validated", "disabled"]},
+    "validated_run_id": {"type": "string", "minLength": 1, "maxLength": 64}
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"const": "validated"}}}, "then": {"required": ["validated_run_id"]}},
+    {"if": {"required": ["tokenizer_path"]}, "then": {"required": ["tokenizer_sha256"]}},
+    {"if": {"required": ["tokenizer_sha256"]}, "then": {"required": ["tokenizer_path"]}}
+  ],
+  "x-safety": {
+    "modelOnSdWithoutManifest": "inert",
+    "rawActuatorOutput": "rejected",
+    "validatedStatusRequiresMeasuredEvidence": true,
+    "availabilityRequiresActivationEvidence": {
+      "manifestIdentity": ["model_id", "version", "license", "source_commit", "artifact_path", "artifact_sha256", "format", "target", "validated_run_id"],
+      "optionalTokenizerIdentity": ["tokenizer_path", "tokenizer_sha256"],
+      "artifactAndTokenizerSizeCheck": true,
+      "approvalAuthorities": ["signed-manifest", "administrator"],
+      "requiredChecks": ["language-behavior", "output-safety", "psram-heap-latency"],
+      "hardwareIndependentProvider": "s3/app/local_model_provider.c"
+    }
+  }
+}

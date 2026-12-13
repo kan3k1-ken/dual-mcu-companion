@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://embeddeddev.local/contracts/pwa-wechat-api.schema.json",
+  "title": "Companion remote entry request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "channel", "action", "requestId", "role", "payload"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "channel": {"type": "string", "enum": ["lan-pwa", "wechat"]},
+    "action": {
+      "type": "string",
+      "enum": [
+        "status", "environment", "text_request", "current_photo", "speak",
+        "intent", "member_admin", "authorization_admin", "audit"
+      ]
+    },
+    "requestId": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+    "role": {"type": "string", "enum": ["unknown_visitor", "temporary_visitor", "authorized_member", "administrator"]},
+    "payload": {"type": "object", "additionalProperties": true}
+  },
+  "x-safety": {
+    "u5AuthorityRequired": true,
+    "rawActuatorFieldsRejected": true,
+    "allowedOutput": "declared-high-level-intent-only"
+  },
+  "x-privacy": {
+    "captureRequiresPhysicalAndLogicalApproval": true,
+    "cloudUploadRequiresAuthenticatedAdministrator": true,
+    "historicalMediaUpload": "rejected"
+  },
+  "x-limits": {
+    "temporaryAuthorizationMinutes": 30,
+    "wechatAdministratorPhotoIntervalMinutes": 5,
+    "temporaryVisitorCurrentPhotoCount": 1
+  },
+  "x-errors": {
+    "stable": [
+      "OK", "AUTH_REQUIRED", "PRIVACY_DISABLED", "SAFETY_REJECTED",
+      "MOBILITY_NOT_INSTALLED", "HOME_NOT_CONFIGURED", "RATE_LIMITED",
+      "OFFLINE", "INVALID_REQUEST"
+    ]
+  },
+  "x-channelRules": {
+    "lan-pwa": {
+      "requiresAuthenticatedSession": true,
+      "adminActions": ["member_admin", "authorization_admin", "audit"]
+    },
+    "wechat": {
+      "requiresAuthenticatedSession": true,
+      "adminActionsRequireRole": ["administrator"],
+      "arbitrarySpeechText": "rejected",
+      "photoAction": "administrator-only-and-rate-limited"
+    }
+  }
+}

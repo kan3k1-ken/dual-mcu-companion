@@ -1,0 +1,24 @@
+[CmdletBinding()]
+param()
+
+$ErrorActionPreference = 'Stop'
+$u5Root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$output = Join-Path $u5Root 'target\artifacts\host-tools\test_u5_cota_package.exe'
+$tinycrypt = Join-Path $u5Root 'third_party\mcuboot-2.4.0\ext\tinycrypt\lib'
+$compiler = (Get-Command clang -ErrorAction Stop).Source
+
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $output) | Out-Null
+& $compiler -std=c11 -Wall -Wextra -Wpedantic -Werror `
+    -I (Join-Path $u5Root 'app') `
+    -I (Join-Path $tinycrypt 'include') `
+    (Join-Path $u5Root 'tests\host\test_u5_cota_package.c') `
+    (Join-Path $u5Root 'app\u5_cota_package.c') `
+    (Join-Path $u5Root 'app\u5_cota_crypto.c') `
+    (Join-Path $tinycrypt 'source\sha256.c') `
+    (Join-Path $tinycrypt 'source\ecc.c') `
+    (Join-Path $tinycrypt 'source\ecc_dsa.c') `
+    (Join-Path $tinycrypt 'source\utils.c') -o $output
+if ($LASTEXITCODE -ne 0) { throw 'U5 COTA package host build failed.' }
+
+& $output
+if ($LASTEXITCODE -ne 0) { throw 'U5 COTA package host test failed.' }

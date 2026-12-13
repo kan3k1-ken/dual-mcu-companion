@@ -1,0 +1,4 @@
+dependencies:
+  esp_video: {}
+  example_video_common: {}
+  idf: '>=5.3'

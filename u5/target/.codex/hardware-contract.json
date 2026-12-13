@@ -1,0 +1,40 @@
+{
+    "schemaVersion":  2,
+    "profileId":  "hqyj-fs-stm32u5-v2-1",
+    "profileBaselineSha256":  "7D8B620455D50A8CA79F76D67C7B0B86D4547ADC0A91DD6970ED6D2786CE46D3",
+    "generator":  "CMake",
+    "hardwareSummary":  {
+                            "mcu":  "STM32U575RITx",
+                            "clock":  "CubeMX baseline SYSCLK/HCLK 160 MHz; APB1/APB2/APB3 160 MHz; exact board clock source remains bound to baseline.ioc",
+                            "peripherals":  [
+                                                "GPIO and EXTI",
+                                                "USART and UART",
+                                                "USART idle line RX/TX",
+                                                "GPDMA linked-list",
+                                                "SPI LCD",
+                                                "QSPI external W25Q128 NOR flash",
+                                                "I2C FT6336 touch controller",
+                                                "ADC",
+                                                "RTC",
+                                                "TIM and PWM",
+                                                "MODBUS",
+                                                "IWDG and WWDG",
+                                                "TouchGFX display and touch",
+                                                "LVGL project integration"
+                                            ],
+                            "pinConstraints":  [
+                                                   "Use only pins and alternate functions present in the reviewed CubeMX baseline and hardware drawings.",
+                                                   "LCD, FT6336 touch, W25Q128, UART and debug pin mappings are board-owned and must not be guessed.",
+                                                   "Generated CubeMX regions are not business-code ownership areas."
+                                               ],
+                            "middleware":  [
+                                               "STM32Cube FW_U5 V1.2.0 baseline",
+                                               "TouchGFX project assets",
+                                               "LVGL project assets",
+                                               "FreeRTOS/RTOS examples where selected by a project contract"
+                                           ]
+                        },
+    "iocOverrides":  {
+
+                     }
+}

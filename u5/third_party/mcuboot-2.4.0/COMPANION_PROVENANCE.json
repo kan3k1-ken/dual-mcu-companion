@@ -1,0 +1,12 @@
+{
+  "name": "MCUboot",
+  "repository": "https://github.com/mcu-tools/mcuboot",
+  "tag": "v2.4.0",
+  "commit": "6d3b3d2c38ab20c242e5b9abb04d050086383eb2",
+  "releasePublishedUtc": "2026-04-23T16:34:09Z",
+  "archive": "https://github.com/mcu-tools/mcuboot/archive/refs/tags/v2.4.0.zip",
+  "archiveSha256": "e45751e9e7c75aa924a30f9261e1bc6f601bc04c5270b9f6fb456c303d68ea0b",
+  "license": "Apache-2.0",
+  "vendoredPaths": ["boot/bootutil", "ext/tinycrypt", "scripts", "LICENSE", "NOTICE", "README.md"],
+  "excluded": "Reference ports, samples, test fixtures and example private keys are intentionally not vendored."
+}

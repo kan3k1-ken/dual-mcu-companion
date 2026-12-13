@@ -1,0 +1,14 @@
+dependencies:
+  espressif/i2c_bus:
+    public: true
+    version: ^1.5.0
+  idf: '>=5.1'
+description: I2C/SPI driver for BME690 gas sensor
+documentation: https://docs.espressif.com/projects/esp-iot-solution/zh_CN/latest/sensors/gas.html
+issues: https://github.com/espressif/esp-iot-solution/issues
+repository: git://github.com/espressif/esp-iot-solution.git
+repository_info:
+  commit_sha: 262d0b6ee0388c3322b36b602a65f71ed6c5594f
+  path: components/sensors/gas/bme690
+url: https://github.com/espressif/esp-iot-solution/tree/master/components/sensors/gas/bme690
+version: 1.1.0

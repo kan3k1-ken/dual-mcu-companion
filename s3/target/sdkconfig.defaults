@@ -1,0 +1,38 @@
+# ESP32-S3 N16R8 memory contract. These defaults describe the reviewed target
+# capacity; model packaging is enabled, while physical activation remains
+# subject to the separate HIL gate.
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+# WROOM-1-N16R8 is Quad flash + Octal PSRAM. OPI flash + auto-detect
+# switched to DIO and then probed 32 kB, which asserts in init_flash.
+# CONFIG_ESPTOOLPY_OCT_FLASH is not set
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_SPI_FLASH_SIZE_OVERRIDE=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_TYPE_ESPPSRAM64=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_SIZE=8388608
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# ESP-SR V1 local Chinese command path. Models are packaged into the reviewed
+# `model` partition by the component build; physical activation remains HIL.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
+CONFIG_MODEL_IN_FLASH=y
+# The selected wake phrase is Espressif's official "你好小智" model.
+CONFIG_SR_WN_WN9_NIHAOXIAOZHI_TTS=y
+# Keep command recognition and SD-backed offline TTS within 8 MiB of PSRAM.
+CONFIG_SR_MN_CN_MULTINET7_QUANT=y
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# Xiaozhi V1 transport uses the installed ESP-IDF tcp_transport WebSocket
+# layer and validates public server certificates through the ESP-IDF bundle.
+CONFIG_WS_TRANSPORT=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_HUMAN_FACE_DETECT_MODEL_IN_SDCARD=y
+CONFIG_ESPDET_PICO_224_224_FACE=y
+CONFIG_HUMAN_FACE_FEAT_MODEL_IN_SDCARD=y
+CONFIG_HUMAN_FACE_FEAT_MFN_S8_V1=y

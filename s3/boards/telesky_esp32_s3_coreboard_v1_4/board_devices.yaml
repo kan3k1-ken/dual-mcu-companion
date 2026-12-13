@@ -1,0 +1,9 @@
+{
+  "onboard": ["ESP32-S3-WROOM-1-N16R8", "CH343P", "WS2812B", "USB-OTG", "USB-JTAG"],
+  "external": [
+    {"id": "camera", "status": "owned-unverified", "verification": "unconnected; GPIO, power, camera clock, and HIL verification pending"},
+    {"id": "inmp441", "status": "owned-unverified", "verification": "unconnected; GPIO, I2S clocking, power, and HIL verification pending"},
+    {"id": "max98357a_speaker", "status": "owned-unverified", "verification": "unconnected; GPIO, I2S clocking, power, and HIL verification pending"},
+    {"id": "microsd", "status": "quarantined", "verification": "HIL 20260825-r1: GPIO10-13 SPI pull on GPIO11 (VDD_SPI) plus OPI-flash autodetection probed 32kB vs 16MB and boot-looped; mapping not released"}
+  ]
+}
